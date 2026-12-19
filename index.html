@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Editor iPad JES — prototipo</title>
+<meta name="description" content="DevPad is being built as a real VS Code-style editor for iPad. Its first feature is JES: Python image exercises in the browser."><title>DevPad — VS Code-style editor for iPad</title>
 <style>
   *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0d1117;color:#e6edf3;height:100dvh;overflow:hidden}
   header{height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#161b22;border-bottom:1px solid #30363d}
@@ -29,7 +29,7 @@
 </head>
 <body>
 <header>
-  <b>Editor iPad JES</b><span>prototipo v3 · VS Code fuori, JES dentro</span>
+  <b>DevPad</b><span>alpha v0.1.0 · VS Code-style editor for iPad · first feature: JES</span>
   <div style="flex:1"></div>
   <button class="secondary" id="example">Esempio bianco e nero</button>
   <button id="run">▶ Run</button>
@@ -40,7 +40,7 @@
     <div class="file active">🐍 main.py</div>
     <div class="file">🖼️ foto.jpg</div>
     <div class="file">📄 README.md</div>
-    <p class="hint">Prima versione: Python, immagini JES, anteprima a lato. HTML/CSS/JS arrivano dopo.</p>
+    <p class="hint">First feature: Python/JES images with live preview. HTML/CSS/JS next.</p>
   </aside>
   <section>
     <textarea id="editor" spellcheck="false"></textarea>
@@ -60,13 +60,13 @@
 <script>
 const output=document.getElementById('output'), canvas=document.getElementById('canvas'), ctx=canvas.getContext('2d');
 let editor, imageData;
-const starter=`# JES immagini, ma su iPad\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    media = (getRed(pixel) + getGreen(pixel) + getBlue(pixel)) // 3\n    setRed(pixel, media)\n    setGreen(pixel, media)\n    setBlue(pixel, media)\n\nshow(pic)\nprint("Fatto: immagine in bianco e nero")\n`;
+const starter=`# DevPad — first feature: JES images on iPad\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    media = (getRed(pixel) + getGreen(pixel) + getBlue(pixel)) // 3\n    setRed(pixel, media)\n    setGreen(pixel, media)\n    setBlue(pixel, media)\n\nshow(pic)\nprint("Fatto: immagine in bianco e nero")\n`;
 function log(t){output.textContent+=String(t)+"\n";output.scrollTop=output.scrollHeight}
 function demoImage(){
   const g=ctx.createLinearGradient(0,0,640,420);g.addColorStop(0,'#06b6d4');g.addColorStop(.5,'#7c3aed');g.addColorStop(1,'#ec4899');
   ctx.fillStyle=g;ctx.fillRect(0,0,640,420);ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(470,105,58,0,7);ctx.fill();
   ctx.fillStyle='#22c55e';ctx.beginPath();ctx.moveTo(0,420);ctx.lineTo(210,210);ctx.lineTo(390,420);ctx.fill();
-  ctx.fillStyle='white';ctx.font='bold 34px sans-serif';ctx.fillText('JES su iPad',34,66);
+  ctx.fillStyle='white';ctx.font='bold 34px sans-serif';ctx.fillText('DevPad',34,66);
   imageData=ctx.getImageData(0,0,canvas.width,canvas.height);
 }
 demoImage();
@@ -81,7 +81,7 @@ document.getElementById('photo').onchange=e=>{
   }; img.src=URL.createObjectURL(file);
 };
 document.getElementById('download').onclick=()=>{
-  const a=document.createElement('a');a.download='immagine-jes.png';a.href=canvas.toDataURL('image/png');a.click();
+  const a=document.createElement('a');a.download='devpad-result.png';a.href=canvas.toDataURL('image/png');a.click();
 };
 document.getElementById('example').onclick=()=>editor&&editor.setValue(starter);
 editor={getValue:()=>document.getElementById('editor').value,setValue:v=>document.getElementById('editor').value=v};
