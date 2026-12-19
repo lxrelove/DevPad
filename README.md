@@ -1,10 +1,10 @@
-# Editor iPad JES
+# DevPad
 
-> **Alpha v0.1.0** — primo prototipo pubblico. Funziona, ma è l'inizio: costruito piano piano, un pezzo alla volta.
+> **DevPad alpha v0.1.0** — primo prototipo pubblico. Funziona, ma è l'inizio: costruito piano piano, un pezzo alla volta.
 
-Editor web tipo VS Code pensato per codificare su iPad, con dentro le funzioni **JES** per modificare immagini in Python.
+**DevPad** is being built as a real VS Code-style editor for iPad. Its first feature is **JES**: Python image exercises in the browser. Live demo: https://lxrelove.github.io/devpad/
 
-![Anteprima Editor iPad JES](docs/preview.svg)
+![DevPad preview](docs/preview.svg)
 
 ## Perché esiste
 
@@ -53,7 +53,7 @@ print("Fatto: immagine in bianco e nero")
 
 ## Come provarlo
 
-1. Apri la demo GitHub Pages del repository, oppure apri `index.html` nel browser.
+1. Apri la [demo GitHub Pages](https://lxrelove.github.io/devpad/), oppure apri `index.html` nel browser.
 2. Premi **Run**.
 3. L'immagine demo diventa in bianco e nero e sotto compare l'output.
 4. Premi **Carica foto**, scegli una tua immagine e premi di nuovo **Run**.
@@ -92,7 +92,7 @@ Perché un interprete piccolo invece di Python completo nel browser? Perché le 
 ## Struttura
 
 ```text
-editor-ipad-jes/
+devpad/
 ├── index.html        # tutta l'app alpha in un file
 ├── README.md         # questa guida
 └── docs/
