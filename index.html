@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="DevPad is a VS Code-style editor for iPad. v0.2 alpha: multiple tabs, find and replace, .py and .devpad saving, and Python/JES image exercises in the browser.">
+<meta name="description" content="DevPad is a VS Code-style editor for iPad. Multiple tabs for Python/JES image exercises and HTML/CSS/JavaScript websites with a simulated localhost live preview, syntax highlighting, snippets, and .py, .html, .css, .js and .devpad saving in the browser.">
 <title>DevPad — VS Code-style editor for iPad</title>
 <style>
 *{box-sizing:border-box}
@@ -15,7 +15,7 @@ button.secondary,label.filebtn{background:#21262d;border:1px solid #30363d;color
 button.small{padding:5px 9px;font-size:12px;border-radius:6px}
 button:disabled{opacity:.45;cursor:default}
 button:hover:not(:disabled),label.filebtn:hover{filter:brightness(1.25)}
-main{flex:1;display:grid;grid-template-columns:212px minmax(0,1fr) 336px;min-height:0}
+main{flex:1;display:grid;grid-template-columns:212px minmax(0,1fr) 400px;min-height:0}
 aside{background:#0d1117;border-right:1px solid #30363d;padding:12px;font-size:13px;overflow:auto}
 aside h3{margin:14px 0 8px;font-size:11px;letter-spacing:.12em;color:#8b949e}aside h3:first-child{margin-top:2px}
 .file{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 9px;border-radius:7px;background:transparent;border:1px solid transparent;color:#e6edf3;margin-bottom:4px;font-weight:500}
@@ -39,11 +39,31 @@ section{display:flex;flex-direction:column;min-width:0;min-height:0;background:#
 #editorWrap{flex:1;display:flex;min-height:180px;position:relative}
 #gutter{width:52px;flex:0 0 52px;overflow:hidden;background:#0d1117;color:#484f58;text-align:right;padding:14px 10px 14px 0;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;border-right:1px solid #21262d;user-select:none}
 #gutter div{height:21.7px}
-#editor{flex:1;min-width:0;background:#0d1117;color:#e6edf3;border:0;outline:0;resize:none;padding:14px 16px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:4;white-space:pre;overflow:auto}
+#editorBox{flex:1;min-width:0;position:relative;background:#0d1117}
+#highlight{position:absolute;inset:0;margin:0;padding:14px 16px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:4;white-space:pre;overflow:hidden;color:#e6edf3;pointer-events:none}
+#highlight code{font:inherit}
+.tok-k{color:#ff7b72}.tok-s{color:#a5d6ff}.tok-c{color:#8b949e;font-style:italic}.tok-n{color:#79c0ff}.tok-f{color:#d2a8ff}.tok-t{color:#7ee787}.tok-a{color:#79c0ff}.tok-p{color:#ffa657}
+#editor::selection{background:rgba(56,139,253,.35)}
+#editor{position:absolute;inset:0;width:100%;height:100%;background:transparent;color:transparent;caret-color:#e6edf3;border:0;outline:0;resize:none;padding:14px 16px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:4;white-space:pre;overflow:auto}
 #empty{flex:1;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#8b949e;padding:24px;text-align:center}
 #output{height:132px;flex:0 0 132px;background:#010409;border-top:1px solid #30363d;padding:11px 14px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow:auto}
 #output.error{color:#ff7b72}
-.preview{border-left:1px solid #30363d;background:#161b22;padding:14px;overflow:auto}
+.preview{border-left:1px solid #30363d;background:#161b22;padding:14px;overflow:auto;display:flex;flex-direction:column;min-height:0}
+.preview.expanded{position:fixed;inset:0;z-index:40}
+.preview:fullscreen{background:#161b22;padding:14px}
+.previewHead{display:flex;align-items:center;gap:8px;margin-bottom:10px}.previewHead h3{margin:0;flex:1}
+.seg{display:flex;gap:2px;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:2px}.seg button{background:transparent;color:#8b949e;padding:5px 9px;font-size:12px;border-radius:6px}.seg button.on{background:#21262d;color:#e6edf3}
+#sitePreview{display:none;flex:1;flex-direction:column;min-height:0;gap:8px}
+.addr{display:flex;align-items:center;gap:7px;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:7px 10px;font:12.5px ui-monospace,Menlo,monospace;color:#8b949e;white-space:nowrap;overflow:hidden}
+.liveDot{width:9px;height:9px;border-radius:50%;background:#3fb950;flex:0 0 9px}.liveDot.paused{background:#f0883e}
+.siteTools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#siteStage{flex:1;min-height:220px;background:#010409;border:1px solid #30363d;border-radius:12px;overflow:auto;display:flex;justify-content:center}
+#siteFrame{width:100%;height:100%;min-height:220px;border:0;background:#fff;flex:0 0 auto;transition:width .2s}
+#siteConsoleWrap{border:1px solid #30363d;border-radius:10px;background:#010409;overflow:hidden}
+#siteConsoleHead{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #21262d;color:#8b949e;font-size:12px;font-weight:700;letter-spacing:.08em}#siteConsoleHead span{flex:1}
+#siteConsole{height:92px;overflow:auto;padding:8px 10px;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#c9d1d9;white-space:pre-wrap;word-break:break-word}
+#siteConsole .warn{color:#f0b429}#siteConsole .error{color:#ff7b72}#siteConsole .sys{color:#8b949e}
+@media(max-width:980px){#siteStage{min-height:170px}#siteFrame{min-height:170px}#siteConsole{height:60px}}
 .preview h3{margin:0 0 12px;font-size:12px;letter-spacing:.1em;color:#8b949e}
 canvas{width:100%;height:auto;background:#010409;border:1px solid #30363d;border-radius:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -61,7 +81,7 @@ input[type=file]{display:none}
 <body>
 <header>
 <button class="secondary small" id="menuBtn" title="Mostra o nascondi Esplora">☰</button>
-<b>DevPad</b><span class="sub">alpha v0.2.0 · editor serio · Python/JES per iPad</span>
+<b>DevPad</b><span class="sub">alpha v0.3.0 · Python/JES e siti HTML/CSS/JS per iPad</span>
 <div style="flex:1"></div>
 <button class="secondary" id="newBtn">＋ Nuovo</button>
 <button class="secondary" id="openBtn">Apri…</button>
@@ -75,13 +95,16 @@ input[type=file]{display:none}
 <aside id="sidebar">
 <h3>ESPLORA</h3>
 <button class="secondary" id="newBtn2" style="width:100%">＋ Nuovo file .py</button>
+<h3>SITO WEB</h3>
+<button class="file" id="siteBtn"><span>🌐</span><span class="nm">Apri sito HTML/CSS/JS</span></button>
+<p class="hint">Tre tab collegati: <code>index.html</code>, <code>style.css</code>, <code>script.js</code>. Anteprima live su localhost simulato, aggiornata mentre scrivi. In HTML, <code>!</code> + Tab crea la pagina base.</p>
 <h3>ESEMPI JES</h3>
 <div id="examples"></div>
 <h3>FILE APERTI</h3>
 <div id="openFiles"></div>
 <div class="file"><span>🖼️</span><span class="nm">foto (anteprima)</span></div>
 <p class="hint">Il <span class="dot">●</span> arancione vuol dire <b>modifiche non salvate</b>. Doppio clic su una scheda per rinominarla.</p>
-<p class="hint">Salva il singolo file con <b>Salva .py</b>, oppure tutto il lavoro con <b>Salva progetto</b> (.devpad) e riaprilo con <b>Apri…</b>. Una bozza resta anche in questo browser.</p>
+<p class="hint">Salva il singolo file con <b>Salva file</b>, oppure tutto il lavoro con <b>Salva progetto</b> (.devpad) e riaprilo con <b>Apri…</b>. Una bozza resta anche in questo browser.</p>
 <button class="secondary small" id="resetBtn">Ripristina esempi</button>
 </aside>
 <section>
@@ -105,13 +128,22 @@ input[type=file]{display:none}
 </div>
 <div id="editorWrap">
 <div id="gutter"></div>
-<textarea id="editor" spellcheck="false" aria-label="Editor Python"></textarea>
+<div id="editorBox"><pre id="highlight" aria-hidden="true"><code id="highlightCode"></code></pre><textarea id="editor" spellcheck="false" aria-label="Editor di codice"></textarea></div>
 <div id="empty"><div>Nessun file aperto.</div><button id="emptyNewBtn">＋ Nuovo file .py</button></div>
 </div>
-<div id="output">Python pronto. Premi Run.</div>
+<div id="output">Python pronto. Modifica e guarda l’anteprima live; per Python/JES premi Run.</div>
 </section>
-<div class="preview">
-<h3>ANTEPRIMA IMMAGINE</h3>
+<div class="preview" id="previewPanel">
+<div class="previewHead"><h3>ANTEPRIMA</h3><div class="seg" role="group" aria-label="Tipo di anteprima"><button id="modeSiteBtn" type="button">🌐 Sito</button><button id="modeImageBtn" type="button">🖼 Immagine</button></div></div>
+<div id="sitePreview">
+<div class="addr"><span class="liveDot" id="liveDot"></span><span>http://localhost:5500/index.html</span><span id="liveState">· live</span></div>
+<div class="siteTools"><button class="secondary small" id="liveBtn" type="button">⏸ Pausa</button><button class="secondary small" id="reloadSiteBtn" type="button">⟳ Ricarica</button><button class="secondary small" id="expandSiteBtn" type="button">⛶ Espandi</button><button class="secondary small" id="downloadSiteBtn" type="button">⬇ Scarica sito</button></div>
+<div class="siteTools"><div class="seg" role="group" aria-label="Larghezza anteprima"><button type="button" class="widthBtn on" data-w="full">Intera</button><button type="button" class="widthBtn" data-w="768">Tablet 768</button><button type="button" class="widthBtn" data-w="390">Telefono 390</button></div></div>
+<div id="siteStage"><iframe id="siteFrame" title="Anteprima live del sito" sandbox="allow-scripts allow-modals"></iframe></div>
+<div id="siteConsoleWrap"><div id="siteConsoleHead"><span>CONSOLE DEL SITO</span><button class="secondary small" id="clearSiteConsoleBtn" type="button">Pulisci</button></div><div id="siteConsole"></div></div>
+<p class="hint">Localhost è simulato nel browser: HTML, CSS e JS dei tre tab vengono uniti nell’anteprima. “Scarica sito” salva tutto in un unico file HTML.</p>
+</div>
+<div id="imagePreview">
 <canvas id="canvas" width="640" height="420"></canvas>
 <div class="row">
 <label class="filebtn">Carica foto<input id="photo" type="file" accept="image/*"></label>
@@ -127,44 +159,112 @@ input[type=file]{display:none}
 <span id="saveState">✓ Salvato</span>
 <span id="draftState" class="opt"></span>
 <span class="sp"></span>
-<span class="opt">Ctrl/Cmd+S salva .py · Ctrl/Cmd+Invio Run · Ctrl/Cmd+F cerca</span>
-<span>Python / JES</span>
+<span class="opt">Ctrl/Cmd+S salva file · Ctrl/Cmd+Invio Run · Ctrl/Cmd+F cerca</span>
+<span id="langState">Python / JES</span>
 </footer>
 <div id="dialog" role="dialog" aria-modal="true"><div class="card"><h2 id="dialogTitle"></h2><p id="dialogMessage"></p><input type="text" id="dialogInput"><div class="row" style="justify-content:flex-end;margin:0"><button class="secondary" id="dialogCancel">Annulla</button><button id="dialogOk">OK</button></div></div></div><div id="help" role="dialog" aria-label="Scorciatoie da tastiera">
 <div class="card">
 <h2 style="margin-top:0">Scorciatoie</h2>
 <table>
-<tr><td>Ctrl/Cmd + S</td><td>Salva il file attivo come .py</td></tr>
+<tr><td>Ctrl/Cmd + S</td><td>Salva il file attivo (.py, .html, .css o .js)</td></tr>
 <tr><td>Ctrl/Cmd + Shift + S</td><td>Salva il progetto .devpad</td></tr>
-<tr><td>Ctrl/Cmd + O</td><td>Apri un file .py o un progetto .devpad</td></tr>
+<tr><td>Ctrl/Cmd + O</td><td>Apri un file .py, .html, .css, .js o un progetto .devpad</td></tr>
 <tr><td>Alt + N</td><td>Nuovo file</td></tr>
 <tr><td>Alt + W</td><td>Chiudi la scheda attiva (con conferma se non salvata)</td></tr>
 <tr><td>Ctrl/Cmd + F</td><td>Cerca nel file</td></tr>
 <tr><td>Ctrl/Cmd + H</td><td>Cerca e sostituisci</td></tr>
-<tr><td>Ctrl/Cmd + Invio</td><td>Run: esegui la scheda attiva</td></tr>
+<tr><td>Ctrl/Cmd + Invio</td><td>Run Python/JES, oppure ricarica l’anteprima del sito</td></tr>
 <tr><td>Tab / Shift+Tab</td><td>Indenta / riduci indentazione</td></tr>
+<tr><td>! + Tab</td><td>pagina HTML base con style.css e script.js collegati</td></tr>
+<tr><td>tag/snippet + Tab</td><td>espande tag HTML e snippet CSS, JS e Python (es. div, flex, log)</td></tr>
 <tr><td>Esc</td><td>Chiudi cerca o questa finestra</td></tr>
 </table>
 <p class="hint">Su iPad alcune combinazioni con Ctrl/Cmd possono essere intercettate dal browser: in quel caso usa i pulsanti in alto, fanno le stesse cose.</p>
 <button id="helpCloseBtn">Chiudi</button>
 </div>
 </div>
-<input id="openFile" type="file" accept=".devpad,.py,.txt,application/json,text/plain">
+<input id="openFile" type="file" accept=".devpad,.py,.html,.css,.js,.txt,application/json,text/plain,text/html,text/css,text/javascript">
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const editor=$('editor'),output=$('output'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const EXAMPLES=[
-{name:'bianco_e_nero.py',content:'# DevPad v0.2 — esempio JES: bianco e nero\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    media = (getRed(pixel) + getGreen(pixel) + getBlue(pixel)) // 3\n    setRed(pixel, media)\n    setGreen(pixel, media)\n    setBlue(pixel, media)\n\nshow(pic)\nprint("Fatto: immagine in bianco e nero")\n'},
+{name:'bianco_e_nero.py',content:'# — esempio JES: bianco e nero\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    media = (getRed(pixel) + getGreen(pixel) + getBlue(pixel)) // 3\n    setRed(pixel, media)\n    setGreen(pixel, media)\n    setBlue(pixel, media)\n\nshow(pic)\nprint("Fatto: immagine in bianco e nero")\n'},
 {name:'negativo.py',content:'# Esempio JES: negativo della foto\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, 255 - getRed(pixel))\n    setGreen(pixel, 255 - getGreen(pixel))\n    setBlue(pixel, 255 - getBlue(pixel))\n\nshow(pic)\nprint("Fatto: negativo")\n'},
 {name:'solo_rosso.py',content:'# Esempio JES: tieni solo il canale rosso\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setGreen(pixel, 0)\n    setBlue(pixel, 0)\n\nshow(pic)\nprint("Fatto: solo rosso")\n'},
 {name:'luminosita.py',content:'# Esempio JES: schiarisci la foto\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, min(255, getRed(pixel) + 45))\n    setGreen(pixel, min(255, getGreen(pixel) + 45))\n    setBlue(pixel, min(255, getBlue(pixel) + 45))\n\nshow(pic)\nprint("Fatto: foto piu luminosa")\n'}
+];
+const SITE_FILES=[
+{name:'index.html',content:`<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Il mio sito</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer><\/script>
+</head>
+<body>
+<main class="card">
+<p class="eyebrow">DEVPAD · SITO WEB</p>
+<h1>Ciao dal mio sito 👋</h1>
+<p>Modifica <strong>index.html</strong>, <strong>style.css</strong> o <strong>script.js</strong>: l’anteprima live si aggiorna mentre scrivi.</p>
+<button id="saluta" type="button">Salutami</button>
+<p id="messaggio">Premi il pulsante.</p>
+</main>
+</body>
+</html>
+`},
+{name:'style.css',content:`* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, #0d1117, #1f3a5f);
+  color: #17202a;
+}
+.card {
+  width: min(560px, 100%);
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 36px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.eyebrow { letter-spacing: 0.14em; font-size: 12px; font-weight: 800; color: #0969da; }
+h1 { margin: 8px 0 12px; font-size: clamp(32px, 7vw, 52px); line-height: 1.05; }
+button {
+  border: 0; border-radius: 999px; padding: 12px 20px;
+  background: #0969da; color: white; font: inherit; font-weight: 700; cursor: pointer;
+}
+button:hover { background: #0757ba; }
+#messaggio { min-height: 1.5em; color: #57606a; }
+`},
+{name:'script.js',content:`const pulsante = document.getElementById("saluta");
+const messaggio = document.getElementById("messaggio");
+let saluti = 0;
+
+pulsante.addEventListener("click", function () {
+  saluti = saluti + 1;
+  messaggio.textContent = "Ciao! Saluti ricevuti: " + saluti;
+  console.log("Saluto numero " + saluti);
+});
+
+console.log("Sito DevPad pronto");
+`}
 ];
 let uid=1,files=[],activeId=null,lastSavedAt=null,draftAt=null;
 const active=()=>files.find(f=>f.id===activeId)||null;
 const isDirty=f=>!!f&&(f.dirtyFlag||f.content!==f.savedContent);
 const anyDirty=()=>files.some(isDirty);
 const nowTime=()=>new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const extOf=name=>{const m=String(name).toLowerCase().match(/\.([a-z0-9]+)$/);return m?m[1]:'';};
+const isWeb=f=>!!f&&['html','css','js'].includes(extOf(f.name));
+const iconFor=name=>({'py':'🐍','html':'🌐','css':'🎨','js':'⚡'}[extOf(name)]||'📄');
+const langFor=name=>({'py':'Python / JES','html':'HTML','css':'CSS','js':'JavaScript'}[extOf(name)]||'Testo');
+let siteSeeded=false;
 function log(t){output.classList.remove('error');output.textContent+=String(t)+'\n';output.scrollTop=output.scrollHeight;}
 function uniqueName(name){
   if(!files.some(f=>f.name.toLowerCase()===name.toLowerCase()))return name;
@@ -177,14 +277,16 @@ function addFile(name,content,saved){
   files.push(f);return f;
 }
 function autosave(){
-  try{localStorage.setItem('devpad-v2',JSON.stringify({files:files.map(f=>({name:f.name,content:f.content,savedContent:f.savedContent,dirtyFlag:!!f.dirtyFlag})),active:active()?active().name:null}));draftAt=nowTime();}catch(e){}
+  try{localStorage.setItem('devpad-v3',JSON.stringify({files:files.map(f=>({name:f.name,content:f.content,savedContent:f.savedContent,dirtyFlag:!!f.dirtyFlag})),active:active()?active().name:null,siteSeeded:siteSeeded}));draftAt=nowTime();}catch(e){}
 }
 function restore(){
   try{
-    const data=JSON.parse(localStorage.getItem('devpad-v2')||'null');
+    const data=JSON.parse(localStorage.getItem('devpad-v3')||localStorage.getItem('devpad-v2')||'null');
     if(data&&Array.isArray(data.files)&&data.files.length){
       data.files.forEach(f=>{const nf=addFile(String(f.name||'file.py'),String(f.content||''),true);nf.savedContent=String(f.savedContent!=null?f.savedContent:f.content||'');nf.dirtyFlag=!!f.dirtyFlag;});
-      const a=files.find(f=>f.name===data.active);activeId=(a||files[0]).id;return true;
+      siteSeeded=!!data.siteSeeded;
+if(!siteSeeded){SITE_FILES.forEach(s=>{if(!files.some(f=>f.name.toLowerCase()===s.name))addFile(s.name,s.content,true);});siteSeeded=true;if(files.some(f=>f.name==='index.html'))data.active='index.html';}
+const a=files.find(f=>f.name===data.active);activeId=(a||files[0]).id;return true;
     }
   }catch(e){}
   return false;
@@ -193,14 +295,15 @@ function loadExamples(){
   files=[];activeId=null;
   const a=addFile(EXAMPLES[0].name,EXAMPLES[0].content,true);
   addFile(EXAMPLES[1].name,EXAMPLES[1].content,true);
-  activeId=a.id;
+  SITE_FILES.forEach(s=>addFile(s.name,s.content,true));siteSeeded=true;
+const idx=files.find(f=>f.name==='index.html');activeId=(idx||a).id;
 }
 function renderChrome(){
   const tabs=$('tabs');tabs.innerHTML='';
   files.forEach(f=>{
     const tab=document.createElement('div');
     tab.className='tab'+(f.id===activeId?' active':'');tab.setAttribute('role','tab');tab.title=f.name+(isDirty(f)?' — modifiche non salvate':'');
-    const label=document.createElement('span');label.textContent='🐍 '+f.name;tab.appendChild(label);
+    const label=document.createElement('span');label.textContent=iconFor(f.name)+' '+f.name;tab.appendChild(label);
     if(isDirty(f)){const d=document.createElement('span');d.className='dot';d.textContent='●';d.title='Non salvato';tab.appendChild(d);}
     const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Chiudi '+f.name;
     x.onclick=e=>{e.stopPropagation();closeFile(f.id);};tab.appendChild(x);
@@ -212,7 +315,7 @@ function renderChrome(){
   const list=$('openFiles');list.innerHTML='';
   files.forEach(f=>{
     const b=document.createElement('button');b.className='file'+(f.id===activeId?' active':'');
-    b.innerHTML='<span>🐍</span>';
+    b.innerHTML='<span>'+iconFor(f.name)+'</span>';
     const nm=document.createElement('span');nm.className='nm';nm.textContent=f.name;b.appendChild(nm);
     if(isDirty(f)){const d=document.createElement('span');d.className='dot';d.textContent='●';b.appendChild(d);}
     b.onclick=()=>switchTo(f.id);list.appendChild(b);
@@ -220,10 +323,14 @@ function renderChrome(){
   const f=active(),has=!!f;
   ['savePyBtn','renameBtn','duplicateBtn','closeBtn','runBtn'].forEach(id=>{$(id).disabled=!has;});
   $('saveProjectBtn').disabled=!files.length;
-  editor.style.display=has?'':'none';$('gutter').style.display=has?'':'none';$('empty').style.display=has?'none':'flex';
+  $('editorBox').style.display=has?'':'none';$('gutter').style.display=has?'':'none';$('empty').style.display=has?'none':'flex';
   $('fileHint').textContent=has?(f.name+' · '+f.content.split('\n').length+' righe'):'';
   document.title=(has&&isDirty(f)?'● ':'')+(has?f.name+' — ':'')+'DevPad';
-  updateStatus();updateGutter();updateFindCount();
+  $('savePyBtn').textContent=has&&isWeb(f)?'💾 Salva file':'💾 Salva .py';
+$('runBtn').textContent=has&&isWeb(f)?'▶ Anteprima':'▶ Run';
+$('langState').textContent=has?langFor(f.name):'—';
+updateHighlight();
+updateStatus();updateGutter();updateFindCount();
 }
 function updateGutter(){
   const f=active();if(!f){$('gutter').innerHTML='';return;}
@@ -247,17 +354,24 @@ function updateStatus(){
 function switchTo(id){
   const f=files.find(x=>x.id===id);if(!f)return;
   activeId=id;editor.value=f.content;editor.setSelectionRange(0,0);editor.scrollTop=0;editor.scrollLeft=0;
+setPreviewMode(isWeb(f)?'site':'image');
   renderChrome();
 }
 function syncFromEditor(){
   const f=active();if(!f)return;
-  f.content=editor.value;autosave();renderChrome();
+  f.content=editor.value;autosave();renderChrome();if(isWeb(f))scheduleSitePreview();
 }
 function newFile(){
   let n=1;while(files.some(f=>f.name==='senza-titolo-'+n+'.py'))n++;
-  const f=addFile('senza-titolo-'+n+'.py','# Nuovo file Python / JES\npic = makePicture(pickAFile())\n\n# Scrivi qui il tuo codice, poi premi Run.\n\nshow(pic)\n',false);
+  const f=addFile('senza-titolo-'+n+'.py','# Nuovo file Python / JES\npic = makePicture(pickAFile())\n\n# Scrivi qui il tuo codice, poi Modifica e guarda l’anteprima live; per Python/JES premi Run.\n\nshow(pic)\n',false);
   switchTo(f.id);autosave();renderChrome();editor.focus();
   log('Nuovo file: '+f.name);
+}
+function newSite(){
+SITE_FILES.forEach(s=>{if(!files.some(f=>f.name.toLowerCase()===s.name))addFile(s.name,s.content,true);});
+siteSeeded=true;const idx=files.find(f=>f.name.toLowerCase()==='index.html');
+if(idx)switchTo(idx.id);autosave();renderChrome();editor.focus();
+log('Sito aperto: index.html, style.css e script.js sono collegati. Anteprima live su localhost simulato.');
 }
 function openExample(i){
   const ex=EXAMPLES[i],existing=files.find(f=>f.name===ex.name);
@@ -304,7 +418,7 @@ function download(name,content,type){
 function savePy(){
   const f=active();if(!f)return;
   f.content=editor.value;
-  download(f.name,f.content,'text/x-python;charset=utf-8');
+  download(f.name,f.content,({'html':'text/html','css':'text/css','js':'text/javascript','py':'text/x-python'}[extOf(f.name)]||'text/plain')+';charset=utf-8');
   f.savedContent=f.content;f.dirtyFlag=false;lastSavedAt=nowTime();
   autosave();renderChrome();log('Salvato '+f.name+' alle '+lastSavedAt+'.');
 }
@@ -313,7 +427,7 @@ async function saveProject(){
   const f=active();if(f)f.content=editor.value;
   const answer=await showDialog({title:'Salva progetto',message:'Nome del progetto (.devpad):',input:'progetto-devpad',ok:'Salva progetto'});if(answer===null)return;
   const name=(cleanName(answer).replace(/\.py$/i,'')||'progetto-devpad')+'.devpad';
-  const project={app:'DevPad',version:2,active:f?f.name:null,files:files.map(x=>({name:x.name,content:x.content}))};
+  const project={app:'DevPad',version:3,active:f?f.name:null,files:files.map(x=>({name:x.name,content:x.content}))};
   download(name,JSON.stringify(project,null,2),'application/json;charset=utf-8');
   files.forEach(x=>{x.savedContent=x.content;x.dirtyFlag=false;});
   lastSavedAt=nowTime();autosave();renderChrome();
@@ -328,7 +442,7 @@ function openChosenFile(file){
       files=[];activeId=null;
       project.files.forEach(pf=>addFile(cleanName(pf.name)||'file.py',String(pf.content||''),true));
       if(!files.length)addFile('main.py','',true);
-      const a=files.find(x=>x.name===project.active);switchTo((a||files[0]).id);
+      siteSeeded=true;const a=files.find(x=>x.name===project.active);switchTo((a||files[0]).id);
       lastSavedAt=nowTime();autosave();renderChrome();
       log('Progetto aperto: '+file.name+' ('+files.length+' file).');
     }else{
@@ -404,7 +518,7 @@ $('photo').onchange=e=>{
     const scale=Math.min(800/img.width,800/img.height,1);
     canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
     ctx.drawImage(img,0,0,canvas.width,canvas.height);rememberSource();
-    URL.revokeObjectURL(img.src);log('Foto caricata: '+file.name+' ('+canvas.width+'×'+canvas.height+'). Premi Run.');
+    URL.revokeObjectURL(img.src);log('Foto caricata: '+file.name+' ('+canvas.width+'×'+canvas.height+'). Modifica e guarda l’anteprima live; per Python/JES premi Run.');
   };
   img.onerror=()=>{output.classList.add('error');output.textContent='Non riesco a caricare questa immagine.';};
   img.src=URL.createObjectURL(file);e.target.value='';
@@ -542,7 +656,8 @@ function execBlock(nodes,env){
 function run(){
   const f=active();if(!f)return;
   f.content=editor.value;
-  output.classList.remove('error');output.textContent='';
+  if(isWeb(f)){setPreviewMode('site',false);renderSitePreview(true);log('Anteprima aggiornata: '+f.name+' su localhost simulato ('+nowTime()+').');return;}
+output.classList.remove('error');output.textContent='';
   lastPic=null;
   if(sourceData){canvas.width=sourceData.width;canvas.height=sourceData.height;ctx.putImageData(sourceData,0,0);}
   try{
@@ -563,12 +678,71 @@ function run(){
 const examplesBox=$('examples');
 EXAMPLES.forEach((ex,i)=>{
   const b=document.createElement('button');b.className='file';
-  b.innerHTML='<span>🐍</span>';const nm=document.createElement('span');nm.className='nm';nm.textContent=ex.name;b.appendChild(nm);
+  b.innerHTML='<span>'+iconFor(ex.name)+'</span>';const nm=document.createElement('span');nm.className='nm';nm.textContent=ex.name;b.appendChild(nm);
   b.onclick=()=>openExample(i);examplesBox.appendChild(b);
 });
 editor.addEventListener('input',syncFromEditor);
-editor.addEventListener('scroll',()=>{$('gutter').scrollTop=editor.scrollTop;});
+editor.addEventListener('scroll',()=>{$('gutter').scrollTop=editor.scrollTop;syncHighlightScroll();});
 ['keyup','click','select'].forEach(ev=>editor.addEventListener(ev,updateStatus));
+/* Snippet, tag automatici e coppie di parentesi */
+editor.addEventListener('keydown',e=>{
+const f=active();if(!f||e.ctrlKey||e.metaKey||e.altKey)return;
+const start=editor.selectionStart,end=editor.selectionEnd;
+if(start!==end)return;
+const before=editor.value.slice(0,start),after=editor.value.slice(end);
+const ext=extOf(f.name);
+if(e.key==='Tab'&&!e.shiftKey){
+const m=before.match(/(!|[A-Za-z][\w-]*)$/);
+if(m){
+const word=m[1],snippet=snippetFor(ext,word,before);
+if(snippet){
+e.preventDefault();e.stopImmediatePropagation();
+const marker=snippet.indexOf('|'),text=snippet.replace('|','');
+editor.setRangeText(text,start-word.length,end,'end');
+const pos=start-word.length+(marker<0?text.length:marker);
+editor.setSelectionRange(pos,pos);syncFromEditor();return;
+}
+}
+}
+if(e.key==='Enter'){
+const lineStart=before.lastIndexOf('\n')+1;
+const indent=(before.slice(lineStart).match(/^ */)||[''])[0];
+if(ext==='html'&&before.endsWith('>')&&after.startsWith('</')){
+e.preventDefault();e.stopImmediatePropagation();
+editor.setRangeText('\n'+indent+'    \n'+indent,start,end,'end');
+const pos=start+1+indent.length+4;editor.setSelectionRange(pos,pos);syncFromEditor();return;
+}
+if((ext==='css'||ext==='js')&&before.trimEnd().endsWith('{')){
+e.preventDefault();e.stopImmediatePropagation();
+const closing=after.startsWith('}')?'\n'+indent:'';
+editor.setRangeText('\n'+indent+'    '+closing,start,end,'end');
+const pos=start+1+indent.length+4;editor.setSelectionRange(pos,pos);syncFromEditor();return;
+}
+}
+if(ext==='html'&&e.key==='>'){
+const m=(before+'>').match(/<([A-Za-z][\w-]*)(\s[^<>]*)?>$/);
+const voids=['area','base','br','col','embed','hr','img','input','link','meta','source','track','wbr'];
+if(m&&!voids.includes(m[1].toLowerCase())&&!before.endsWith('/')&&!after.startsWith('</'+m[1]+'>')){
+e.preventDefault();e.stopImmediatePropagation();
+editor.setRangeText('></'+m[1]+'>',start,end,'end');
+editor.setSelectionRange(start+1,start+1);syncFromEditor();return;
+}
+}
+if(isWeb(f)&&(')]}'.includes(e.key)||e.key==='"'||e.key==="'"||e.key==='`')&&after.startsWith(e.key)){
+e.preventDefault();e.stopImmediatePropagation();
+editor.setSelectionRange(start+1,start+1);return;
+}
+const pairs={'(' :')','[':']','{':'}','"':'"',"'":"'",'`':'`'};
+if(isWeb(f)&&pairs[e.key]){
+const prev=before.slice(-1),next=after.slice(0,1);
+const quote=e.key==='"'||e.key==="'"||e.key==='`';
+if(!quote||(!/[\w]/.test(prev)&&(!next||/[\s)\]}>,;:]/.test(next)))){
+e.preventDefault();e.stopImmediatePropagation();
+editor.setRangeText(e.key+pairs[e.key],start,end,'end');
+editor.setSelectionRange(start+1,start+1);syncFromEditor();return;
+}
+}
+});
 editor.addEventListener('keydown',e=>{
   if(e.key==='Tab'){
     e.preventDefault();
@@ -622,15 +796,165 @@ $('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').classLi
 $('menuBtn').onclick=()=>document.body.classList.toggle('showSide');
 $('resetBtn').onclick=async()=>{
   if(anyDirty()&&!(await showDialog({title:'Ripristina esempi',message:'Hai modifiche non salvate. Ripristinare gli esempi e perderle?',ok:'Ripristina'})))return;
-  try{localStorage.removeItem('devpad-v2');}catch(e){}
-  loadExamples();switchTo(activeId);autosave();renderChrome();log('Esempi ripristinati.');
+  try{localStorage.removeItem('devpad-v3');localStorage.removeItem('devpad-v2');}catch(e){}
+  loadExamples();switchTo(activeId);autosave();renderChrome();log('Esempi e sito ripristinati.');
 };
+/* Evidenziazione sintassi: nessuna libreria esterna */
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function tokSpan(cls,text){return '<span class="tok-'+cls+'">'+escapeHtml(text)+'</span>';}
+function highlightHtml(code){
+const re=/<\!--[\s\S]*?-->|<!doctype[^>]*>|<\/?[A-Za-z][^>]*>|[^<]+|</gi;
+let out='',m;
+while((m=re.exec(code))){
+const t=m[0];
+if(t.startsWith('<'+'!--')||/^<!doctype/i.test(t))out+=tokSpan('c',t);
+else if(t.startsWith('<')&&t.length>1){
+const name=t.match(/^<\/?[A-Za-z][\w-]*/);
+const rest=escapeHtml(t.slice(name[0].length)).replace(/([A-Za-z-]+)(=)("[^"]*"|'[^']*')/g,(all,a,eq,v)=>tokSpan('a',a)+eq+tokSpan('s',v));
+out+=tokSpan('t',name[0])+rest;
+}else out+=escapeHtml(t);
+}
+return out;
+}
+function highlightCode(code,ext){
+if(ext==='html')return highlightHtml(code);
+let re;
+if(ext==='css')re=/\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|#[0-9a-fA-F]{3,8}\b|@[A-Za-z-]+|-?\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|vmin|vmax|s|ms|deg|fr)?\b|[A-Za-z-]+(?=\s*:)|[.#][A-Za-z][\w-]*/g;
+else if(ext==='js')re=/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|\b(?:const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|new|class|extends|try|catch|finally|throw|typeof|instanceof|in|of|async|await|true|false|null|undefined|this)\b|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$]*(?=\s*\()/g;
+else re=/#[^\n]*|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:def|return|if|elif|else|for|while|in|not|and|or|True|False|None|import|from|as|class|try|except|finally|with|lambda|pass|break|continue|global|raise|yield)\b|\b\d+(?:\.\d+)?\b|[A-Za-z_]\w*(?=\s*\()/g;
+let out='',last=0,m;
+while((m=re.exec(code))){
+out+=escapeHtml(code.slice(last,m.index));
+const t=m[0];let cls;
+if(t.startsWith('//')||t.startsWith('/*')||(ext==='py'&&t.startsWith('#')))cls='c';
+else if(t[0]==='"'||t[0]==="'"||t[0]==='`')cls='s';
+else if(/^-?\d/.test(t)||/^#[0-9a-f]/i.test(t))cls='n';
+else if(ext==='css')cls=/^[.#@]/.test(t)?'t':'a';
+else if(/^\s*\(/.test(code.slice(m.index+t.length)))cls='f';
+else cls='k';
+out+=tokSpan(cls,t);last=m.index+t.length;
+if(t.length===0)re.lastIndex++;
+}
+out+=escapeHtml(code.slice(last));
+return out;
+}
+function syncHighlightScroll(){const h=$('highlight');if(h){h.scrollTop=editor.scrollTop;h.scrollLeft=editor.scrollLeft;}}
+function updateHighlight(){
+const f=active(),box=$('highlightCode');if(!box)return;
+box.innerHTML=f?highlightCode(editor.value,extOf(f.name))+'\n ':'';
+syncHighlightScroll();
+}
+function snippetFor(ext,word,before){
+if(ext==='html'){
+if(word==='!'){
+if(before.trim()!=='!')return null;
+return '<!DOCTYPE html>\n<html lang="it">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>|</title>\n<link rel="stylesheet" href="style.css">\n<script src="script.js" defer><\/script>\n</head>\n<body>\n\n</body>\n</html>';
+}
+const special={a:'<a href="|"></a>',img:'<img src="|" alt="">',input:'<input type="text" placeholder="|">',button:'<button type="button">|</button>',ul:'<ul>\n    <li>|</li>\n</ul>',ol:'<ol>\n    <li>|</li>\n</ol>',form:'<form>\n    |\n</form>',link:'<link rel="stylesheet" href="|">',script:'<script src="|"><\/script>',div:'<div class="|"></div>',section:'<section class="|"></section>',span:'<span class="|"></span>'};
+if(special[word])return special[word];
+const tags=['html','head','body','title','header','footer','main','nav','article','aside','p','h1','h2','h3','h4','h5','h6','li','table','tr','td','th','label','select','option','textarea','strong','em','small','figure','figcaption','video','audio','canvas'];
+if(tags.includes(word))return '<'+word+'>|</'+word+'>';
+const voids={br:'<br>',hr:'<hr>',meta:'<meta charset="UTF-8">',source:'<source src="|" type="">'};
+if(voids[word])return voids[word];
+return null;
+}
+const map={css:{flex:'display: flex;\n|',grid:'display: grid;\n|',center:'display: grid;\nplace-items: center;\n|',media:'@media (max-width: 700px) {\n    |\n}',hover:':hover {\n    |\n}'},js:{log:'console.log(|);',func:'function nome(|) {\n    \n}',arrow:'const nome = (|) => {\n    \n};',query:'document.querySelector("|")',click:'addEventListener("click", function () {\n    |\n});',for:'for (let i = 0; i < |; i++) {\n    \n}',if:'if (|) {\n    \n}'},py:{print:'print(|)',def:'def nome(|):\n    ',for:'for i in range(|):\n    ',if:'if |:\n    '}};
+return (map[ext]&&map[ext][word])||null;
+}
+/* Anteprima live del sito: localhost simulato, zero script esterni */
+let previewMode='image',livePaused=false,siteTimer=null,siteRendered=false,sitePending=false;
+function setPreviewMode(mode,render){
+previewMode=mode;
+$('sitePreview').style.display=mode==='site'?'flex':'none';
+$('imagePreview').style.display=mode==='site'?'none':'';
+$('modeSiteBtn').classList.toggle('on',mode==='site');
+$('modeImageBtn').classList.toggle('on',mode!=='site');
+if(mode==='site'&&render!==false&&(!livePaused||!siteRendered))renderSitePreview(false);
+}
+function siteFile(name){return files.find(f=>f.name.toLowerCase()===name)||null;}
+function consoleHook(){
+return '<script>(function(){'+
+'function send(type,args){try{parent.postMessage({devpadSiteConsole:true,type:type,text:Array.prototype.map.call(args,function(a){try{return typeof a==="string"?a:JSON.stringify(a);}catch(e){return String(a);}}).join(" ")},"*");}catch(e){}}'+
+'["log","info","warn","error"].forEach(function(k){var old=console[k];console[k]=function(){send(k,arguments);if(old)old.apply(console,arguments);};});'+
+'window.addEventListener("error",function(e){send("error",[e.message+" (riga "+e.lineno+")"]);});'+
+'window.addEventListener("unhandledrejection",function(e){send("error",["Promise: "+e.reason]);});'+
+'document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[href]"):null;if(a&&!/^#/.test(a.getAttribute("href"))){e.preventDefault();send("warn",["Link non aperto nell’anteprima: "+a.getAttribute("href")]);}});'+
+'document.addEventListener("submit",function(e){e.preventDefault();send("warn",["Form non inviato nell’anteprima."]);});'+
+'})();<\/script>';
+}
+function buildSite(forDownload){
+const f=active();if(f&&isWeb(f))f.content=editor.value;
+const index=siteFile('index.html');
+let html=index?index.content:(f&&extOf(f.name)==='html'?f.content:SITE_FILES[0].content);
+const cssFile=siteFile('style.css'),jsFile=siteFile('script.js');
+const css=cssFile?cssFile.content:'',js=jsFile?jsFile.content:'';
+if(!/<html[\s>]/i.test(html))html='<!DOCTYPE html>\n<html lang="it">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Sito DevPad</title>\n</head>\n<body>\n'+html+'\n</body>\n</html>';
+const styleTag='<style>\n'+css.replace(/<\/style/gi,'<\\/style')+'\n</style>';
+if(/<link[^>]*href=["'][^"']*style\.css["'][^>]*>/i.test(html))html=html.replace(/<link[^>]*href=["'][^"']*style\.css["'][^>]*>/i,()=>styleTag);
+else if(css)html=html.replace(/<\/head>/i,()=>styleTag+'\n</head>');
+const scriptTag=(forDownload?'':consoleHook())+'<script>\n'+js.replace(/<\/script/gi,'<\\/script')+'\n<\/script>';
+if(/<script[^>]*src=["'][^"']*script\.js["'][^>]*>\s*<\/script>/i.test(html))html=html.replace(/<script[^>]*src=["'][^"']*script\.js["'][^>]*>\s*<\/script>/i,()=>scriptTag);
+else if(js||!forDownload)html=html.replace(/<\/body>/i,()=>scriptTag+'\n</body>');
+return html;
+}
+function siteConsoleLine(type,text){
+const box=$('siteConsole'),line=document.createElement('div');
+if(type==='warn'||type==='error'||type==='sys')line.className=type;
+line.textContent=(type==='error'?'✖ ':type==='warn'?'⚠ ':'› ')+text;
+box.appendChild(line);box.scrollTop=box.scrollHeight;
+}
+function updateLiveState(){
+$('liveDot').classList.toggle('paused',livePaused);
+$('liveBtn').textContent=livePaused?'▶ Riprendi live':'⏸ Pausa';
+$('liveState').textContent=livePaused?(sitePending?'· in pausa · modifiche in attesa':'· in pausa'):'· live';
+}
+function renderSitePreview(manual){
+const frame=$('siteFrame');if(!frame)return;
+$('siteConsole').innerHTML='';
+siteConsoleLine('sys','localhost:5500/index.html · '+(manual?'ricaricata':'aggiornata')+' alle '+nowTime());
+frame.srcdoc=buildSite(false);
+siteRendered=true;sitePending=false;updateLiveState();
+}
+function scheduleSitePreview(){
+if(previewMode!=='site')return;
+if(livePaused){sitePending=true;updateLiveState();return;}
+clearTimeout(siteTimer);
+siteTimer=setTimeout(()=>renderSitePreview(false),350);
+}
+function downloadSite(){
+const f=active();if(f)f.content=editor.value;
+download('sito-devpad.html',buildSite(true),'text/html;charset=utf-8');
+log('Sito scaricato come unico file: sito-devpad.html (HTML, CSS e JS uniti).');
+}
+$('siteBtn').onclick=newSite;
+$('modeSiteBtn').onclick=()=>setPreviewMode('site');
+$('modeImageBtn').onclick=()=>setPreviewMode('image');
+$('liveBtn').onclick=()=>{livePaused=!livePaused;updateLiveState();if(!livePaused)renderSitePreview(false);log(livePaused?'Anteprima live in pausa: le modifiche non vengono applicate.':'Anteprima live ripresa.');};
+$('reloadSiteBtn').onclick=()=>renderSitePreview(true);
+$('downloadSiteBtn').onclick=downloadSite;
+$('clearSiteConsoleBtn').onclick=()=>{$('siteConsole').innerHTML='';};
+$('expandSiteBtn').onclick=()=>{
+const panel=$('previewPanel');
+if(document.fullscreenElement)document.exitFullscreen();
+else if(panel.requestFullscreen)panel.requestFullscreen().catch(()=>panel.classList.toggle('expanded'));
+else panel.classList.toggle('expanded');
+};
+document.querySelectorAll('.widthBtn').forEach(btn=>{
+btn.onclick=()=>{
+document.querySelectorAll('.widthBtn').forEach(b=>b.classList.toggle('on',b===btn));
+$('siteFrame').style.width=btn.dataset.w==='full'?'100%':btn.dataset.w+'px';
+log('Larghezza anteprima: '+(btn.dataset.w==='full'?'intera':btn.dataset.w+' px')+'.');
+};
+});
+window.addEventListener('message',e=>{
+if(e.data&&e.data.devpadSiteConsole)siteConsoleLine(e.data.type||'log',String(e.data.text||''));
+});
 /* Avvio */
 demoImage();
 if(!restore())loadExamples();
 switchTo(activeId);
 autosave();renderChrome();
-output.textContent='DevPad v0.2 alpha pronto. Scheda attiva: '+(active()?active().name:'nessuna')+'. Premi Run.\n';
+output.textContent='DevPad v0.3 alpha pronto. Siti HTML/CSS/JS con anteprima live e Python/JES. Scheda attiva: '+(active()?active().name:'nessuna')+'. Modifica e guarda l’anteprima live; per Python/JES premi Run.\n';
 </script>
 </body>
 </html>
