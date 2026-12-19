@@ -3,144 +3,634 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="DevPad is being built as a real VS Code-style editor for iPad. Its first feature is JES: Python image exercises in the browser."><title>DevPad — VS Code-style editor for iPad</title>
+<meta name="description" content="DevPad is a VS Code-style editor for iPad. v0.2 alpha: multiple tabs, find and replace, .py and .devpad saving, and Python/JES image exercises in the browser.">
+<title>DevPad — VS Code-style editor for iPad</title>
 <style>
-  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0d1117;color:#e6edf3;height:100dvh;overflow:hidden}
-  header{height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#161b22;border-bottom:1px solid #30363d}
-  header b{font-size:15px} header span{color:#8b949e;font-size:12px}
-  button{background:#238636;color:white;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer}
-  button.secondary{background:#21262d;border:1px solid #30363d;color:#e6edf3}
-  main{display:grid;grid-template-columns:190px 1fr 340px;height:calc(100dvh - 52px)}
-  aside{background:#0d1117;border-right:1px solid #30363d;padding:12px;font-size:13px}
-  aside h3{margin:4px 0 12px;font-size:11px;letter-spacing:.12em;color:#8b949e}
-  .file{padding:8px 10px;border-radius:7px;background:#161b22;margin-bottom:6px}
-  .file.active{outline:1px solid #7c3aed}
-  section{display:flex;flex-direction:column;min-width:0}
-  #editor{flex:1;min-height:260px;background:#0d1117;color:#e6edf3;border:0;outline:0;resize:none;padding:16px;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:4}
-  #output{height:150px;background:#010409;border-top:1px solid #30363d;padding:12px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow:auto}
-  .preview{border-left:1px solid #30363d;background:#161b22;padding:14px;overflow:auto}
-  .preview h3{margin:0 0 12px;font-size:12px;letter-spacing:.1em;color:#8b949e}
-  canvas{width:100%;height:auto;background:#010409;border:1px solid #30363d;border-radius:12px}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-  label.filebtn{background:#21262d;border:1px solid #30363d;border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:600}
-  input[type=file]{display:none} .hint{color:#8b949e;font-size:13px;line-height:1.5}
-  @media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:1fr 320px}aside{display:none}.preview{border-left:0;border-top:1px solid #30363d}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0d1117;color:#e6edf3;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{min-height:52px;display:flex;align-items:center;gap:8px;padding:7px 12px;background:#161b22;border-bottom:1px solid #30363d;flex-wrap:wrap}
+header b{font-size:16px}header .sub{color:#8b949e;font-size:12px}
+button{background:#238636;color:#fff;border:0;border-radius:8px;padding:8px 13px;font-weight:700;cursor:pointer;font-size:13px}
+button.secondary,label.filebtn{background:#21262d;border:1px solid #30363d;color:#e6edf3;border-radius:8px;padding:8px 11px;cursor:pointer;font-size:13px;font-weight:600}
+button.small{padding:5px 9px;font-size:12px;border-radius:6px}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled),label.filebtn:hover{filter:brightness(1.25)}
+main{flex:1;display:grid;grid-template-columns:212px minmax(0,1fr) 336px;min-height:0}
+aside{background:#0d1117;border-right:1px solid #30363d;padding:12px;font-size:13px;overflow:auto}
+aside h3{margin:14px 0 8px;font-size:11px;letter-spacing:.12em;color:#8b949e}aside h3:first-child{margin-top:2px}
+.file{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 9px;border-radius:7px;background:transparent;border:1px solid transparent;color:#e6edf3;margin-bottom:4px;font-weight:500}
+.file:hover{background:#161b22}.file.active{background:#161b22;outline:1px solid #7c3aed}
+.file .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{color:#f0883e;font-size:11px;line-height:1}
+.hint{color:#8b949e;font-size:12.5px;line-height:1.55}.hint code{color:#79c0ff}
+section{display:flex;flex-direction:column;min-width:0;min-height:0;background:#0d1117}
+#tabs{display:flex;align-items:stretch;gap:2px;background:#010409;border-bottom:1px solid #30363d;overflow-x:auto;min-height:38px;padding:4px 6px 0}
+.tab{display:flex;align-items:center;gap:7px;padding:6px 8px 7px 12px;border-radius:8px 8px 0 0;background:#161b22;color:#8b949e;cursor:pointer;white-space:nowrap;font-size:13px;border:1px solid transparent;border-bottom:0}
+.tab.active{background:#0d1117;color:#e6edf3;border-color:#30363d}
+.tab .x{border:0;background:transparent;color:#8b949e;padding:1px 5px;border-radius:5px;font-size:14px}
+.tab .x:hover{background:#30363d;color:#fff}
+#newTabBtn{align-self:center}
+#fileBar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid #21262d;flex-wrap:wrap}
+#fileBar .sp{flex:1}
+#findBar{display:none;align-items:center;gap:6px;padding:7px 10px;background:#161b22;border-bottom:1px solid #30363d;flex-wrap:wrap}
+#findBar.open{display:flex}
+#findBar input[type=text]{background:#0d1117;border:1px solid #30363d;border-radius:7px;color:#e6edf3;padding:7px 9px;font-size:13px;min-width:150px}
+#findCount{color:#8b949e;font-size:12px;min-width:74px}
+#editorWrap{flex:1;display:flex;min-height:180px;position:relative}
+#gutter{width:52px;flex:0 0 52px;overflow:hidden;background:#0d1117;color:#484f58;text-align:right;padding:14px 10px 14px 0;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;border-right:1px solid #21262d;user-select:none}
+#gutter div{height:21.7px}
+#editor{flex:1;min-width:0;background:#0d1117;color:#e6edf3;border:0;outline:0;resize:none;padding:14px 16px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:4;white-space:pre;overflow:auto}
+#empty{flex:1;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#8b949e;padding:24px;text-align:center}
+#output{height:132px;flex:0 0 132px;background:#010409;border-top:1px solid #30363d;padding:11px 14px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow:auto}
+#output.error{color:#ff7b72}
+.preview{border-left:1px solid #30363d;background:#161b22;padding:14px;overflow:auto}
+.preview h3{margin:0 0 12px;font-size:12px;letter-spacing:.1em;color:#8b949e}
+canvas{width:100%;height:auto;background:#010409;border:1px solid #30363d;border-radius:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+input[type=file]{display:none}
+#statusBar{min-height:29px;display:flex;align-items:center;gap:16px;padding:4px 12px;background:#1f3a5f;color:#dbeafe;font-size:12.5px;flex-wrap:wrap}
+#statusBar .sp{flex:1}#saveState.dirty{color:#fbbf24;font-weight:700}
+#help{position:fixed;inset:0;background:rgba(1,4,9,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
+#help.open{display:flex}
+#help .card{background:#161b22;border:1px solid #30363d;border-radius:14px;max-width:560px;width:100%;padding:20px;max-height:88dvh;overflow:auto}
+#help table{width:100%;border-collapse:collapse;font-size:13.5px}#help td{padding:6px 4px;border-bottom:1px solid #21262d}
+#help td:first-child{font-family:ui-monospace,Menlo,monospace;color:#79c0ff;white-space:nowrap;padding-right:16px}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 300px}aside{display:none;position:fixed;left:0;top:52px;bottom:29px;width:250px;z-index:15;box-shadow:8px 0 24px rgba(0,0,0,.5)}body.showSide aside{display:block}.preview{border-left:0;border-top:1px solid #30363d}header .sub{display:none}#statusBar .opt{display:none}}
 </style>
 </head>
 <body>
 <header>
-  <b>DevPad</b><span>alpha v0.1.0 · VS Code-style editor for iPad · first feature: JES</span>
-  <div style="flex:1"></div>
-  <button class="secondary" id="example">Esempio bianco e nero</button>
-  <button id="run">▶ Run</button>
+<button class="secondary small" id="menuBtn" title="Mostra o nascondi Esplora">☰</button>
+<b>DevPad</b><span class="sub">alpha v0.2.0 · editor serio · Python/JES per iPad</span>
+<div style="flex:1"></div>
+<button class="secondary" id="newBtn">＋ Nuovo</button>
+<button class="secondary" id="openBtn">Apri…</button>
+<button class="secondary" id="savePyBtn" title="Ctrl/Cmd+S">Salva .py</button>
+<button class="secondary" id="saveProjectBtn" title="Ctrl/Cmd+Shift+S">Salva progetto</button>
+<button class="secondary" id="findBtn" title="Ctrl/Cmd+F">Cerca</button>
+<button class="secondary" id="helpBtn" title="Scorciatoie da tastiera">⌨</button>
+<button id="runBtn" title="Ctrl/Cmd+Invio">▶ Run</button>
 </header>
 <main>
-  <aside>
-    <h3>ESPLORA</h3>
-    <div class="file active">🐍 main.py</div>
-    <div class="file">🖼️ foto.jpg</div>
-    <div class="file">📄 README.md</div>
-    <p class="hint">First feature: Python/JES images with live preview. HTML/CSS/JS next.</p>
-  </aside>
-  <section>
-    <textarea id="editor" spellcheck="false"></textarea>
-    <div id="output">Python pronto. Premi Run.</div>
-  </section>
-  <div class="preview">
-    <h3>ANTEPRIMA IMMAGINE</h3>
-    <canvas id="canvas" width="640" height="420"></canvas>
-    <div class="row">
-      <label class="filebtn">Carica foto<input id="photo" type="file" accept="image/*"></label>
-      <button class="secondary" id="download">Scarica risultato</button>
-      <button class="secondary" id="reset">Foto demo</button>
-    </div>
-    <p class="hint">Funzioni JES pronte: <code>pickAFile()</code>, <code>makePicture()</code>, <code>getPixels()</code>, <code>getRed()</code>, <code>setRed()</code>, <code>show()</code>.</p>
-  </div>
+<aside id="sidebar">
+<h3>ESPLORA</h3>
+<button class="secondary" id="newBtn2" style="width:100%">＋ Nuovo file .py</button>
+<h3>ESEMPI JES</h3>
+<div id="examples"></div>
+<h3>FILE APERTI</h3>
+<div id="openFiles"></div>
+<div class="file"><span>🖼️</span><span class="nm">foto (anteprima)</span></div>
+<p class="hint">Il <span class="dot">●</span> arancione vuol dire <b>modifiche non salvate</b>. Doppio clic su una scheda per rinominarla.</p>
+<p class="hint">Salva il singolo file con <b>Salva .py</b>, oppure tutto il lavoro con <b>Salva progetto</b> (.devpad) e riaprilo con <b>Apri…</b>. Una bozza resta anche in questo browser.</p>
+<button class="secondary small" id="resetBtn">Ripristina esempi</button>
+</aside>
+<section>
+<div id="tabs" role="tablist"></div>
+<div id="fileBar">
+<button class="secondary small" id="renameBtn">Rinomina</button>
+<button class="secondary small" id="duplicateBtn">Duplica</button>
+<button class="secondary small" id="closeBtn">Chiudi scheda</button>
+<span class="sp"></span>
+<span class="hint" id="fileHint"></span>
+</div>
+<div id="findBar">
+<input type="text" id="findInput" placeholder="Cerca nel file…" aria-label="Cerca">
+<input type="text" id="replaceInput" placeholder="Sostituisci con…" aria-label="Sostituisci con">
+<button class="secondary small" id="findNextBtn">Trova successivo</button>
+<button class="secondary small" id="replaceBtn">Sostituisci</button>
+<button class="secondary small" id="replaceAllBtn">Sostituisci tutto</button>
+<label class="hint"><input type="checkbox" id="caseCheck"> Maiuscole/minuscole</label>
+<span id="findCount"></span>
+<button class="secondary small" id="findCloseBtn">✕</button>
+</div>
+<div id="editorWrap">
+<div id="gutter"></div>
+<textarea id="editor" spellcheck="false" aria-label="Editor Python"></textarea>
+<div id="empty"><div>Nessun file aperto.</div><button id="emptyNewBtn">＋ Nuovo file .py</button></div>
+</div>
+<div id="output">Python pronto. Premi Run.</div>
+</section>
+<div class="preview">
+<h3>ANTEPRIMA IMMAGINE</h3>
+<canvas id="canvas" width="640" height="420"></canvas>
+<div class="row">
+<label class="filebtn">Carica foto<input id="photo" type="file" accept="image/*"></label>
+<button class="secondary" id="downloadBtn">Scarica risultato</button>
+<button class="secondary" id="demoBtn">Foto demo</button>
+</div>
+<p class="hint">Funzioni JES pronte: <code>pickAFile()</code>, <code>makePicture()</code>, <code>getPixels()</code>, <code>getPixel()</code>, <code>getWidth()</code>, <code>getHeight()</code>, <code>getRed()</code>, <code>getGreen()</code>, <code>getBlue()</code>, <code>setRed()</code>, <code>setGreen()</code>, <code>setBlue()</code>, <code>show()</code>.</p>
+<p class="hint">Run esegue la scheda attiva e riparte sempre dalla foto originale, così puoi riprovare senza ricaricarla. Le foto grandi vengono ridotte per restare veloci su iPad.</p>
+</div>
 </main>
+<footer id="statusBar">
+<span id="cursorPos">Riga 1, Colonna 1</span>
+<span id="saveState">✓ Salvato</span>
+<span id="draftState" class="opt"></span>
+<span class="sp"></span>
+<span class="opt">Ctrl/Cmd+S salva .py · Ctrl/Cmd+Invio Run · Ctrl/Cmd+F cerca</span>
+<span>Python / JES</span>
+</footer>
+<div id="help" role="dialog" aria-label="Scorciatoie da tastiera">
+<div class="card">
+<h2 style="margin-top:0">Scorciatoie</h2>
+<table>
+<tr><td>Ctrl/Cmd + S</td><td>Salva il file attivo come .py</td></tr>
+<tr><td>Ctrl/Cmd + Shift + S</td><td>Salva il progetto .devpad</td></tr>
+<tr><td>Ctrl/Cmd + O</td><td>Apri un file .py o un progetto .devpad</td></tr>
+<tr><td>Alt + N</td><td>Nuovo file</td></tr>
+<tr><td>Alt + W</td><td>Chiudi la scheda attiva (con conferma se non salvata)</td></tr>
+<tr><td>Ctrl/Cmd + F</td><td>Cerca nel file</td></tr>
+<tr><td>Ctrl/Cmd + H</td><td>Cerca e sostituisci</td></tr>
+<tr><td>Ctrl/Cmd + Invio</td><td>Run: esegui la scheda attiva</td></tr>
+<tr><td>Tab / Shift+Tab</td><td>Indenta / riduci indentazione</td></tr>
+<tr><td>Esc</td><td>Chiudi cerca o questa finestra</td></tr>
+</table>
+<p class="hint">Su iPad alcune combinazioni con Ctrl/Cmd possono essere intercettate dal browser: in quel caso usa i pulsanti in alto, fanno le stesse cose.</p>
+<button id="helpCloseBtn">Chiudi</button>
+</div>
+</div>
+<input id="openFile" type="file" accept=".devpad,.py,.txt,application/json,text/plain">
 <script>
-const output=document.getElementById('output'), canvas=document.getElementById('canvas'), ctx=canvas.getContext('2d');
-let editor, imageData;
-const starter=`# DevPad — first feature: JES images on iPad\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    media = (getRed(pixel) + getGreen(pixel) + getBlue(pixel)) // 3\n    setRed(pixel, media)\n    setGreen(pixel, media)\n    setBlue(pixel, media)\n\nshow(pic)\nprint("Fatto: immagine in bianco e nero")\n`;
-function log(t){output.textContent+=String(t)+"\n";output.scrollTop=output.scrollHeight}
-function demoImage(){
-  const g=ctx.createLinearGradient(0,0,640,420);g.addColorStop(0,'#06b6d4');g.addColorStop(.5,'#7c3aed');g.addColorStop(1,'#ec4899');
-  ctx.fillStyle=g;ctx.fillRect(0,0,640,420);ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(470,105,58,0,7);ctx.fill();
-  ctx.fillStyle='#22c55e';ctx.beginPath();ctx.moveTo(0,420);ctx.lineTo(210,210);ctx.lineTo(390,420);ctx.fill();
-  ctx.fillStyle='white';ctx.font='bold 34px sans-serif';ctx.fillText('DevPad',34,66);
-  imageData=ctx.getImageData(0,0,canvas.width,canvas.height);
+'use strict';
+const $=id=>document.getElementById(id);
+const editor=$('editor'),output=$('output'),canvas=$('canvas'),ctx=canvas.getContext('2d');
+const EXAMPLES=[
+{name:'bianco_e_nero.py',content:'# DevPad v0.2 — esempio JES: bianco e nero\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    media = (getRed(pixel) + getGreen(pixel) + getBlue(pixel)) // 3\n    setRed(pixel, media)\n    setGreen(pixel, media)\n    setBlue(pixel, media)\n\nshow(pic)\nprint("Fatto: immagine in bianco e nero")\n'},
+{name:'negativo.py',content:'# Esempio JES: negativo della foto\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, 255 - getRed(pixel))\n    setGreen(pixel, 255 - getGreen(pixel))\n    setBlue(pixel, 255 - getBlue(pixel))\n\nshow(pic)\nprint("Fatto: negativo")\n'},
+{name:'solo_rosso.py',content:'# Esempio JES: tieni solo il canale rosso\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setGreen(pixel, 0)\n    setBlue(pixel, 0)\n\nshow(pic)\nprint("Fatto: solo rosso")\n'},
+{name:'luminosita.py',content:'# Esempio JES: schiarisci la foto\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, min(255, getRed(pixel) + 45))\n    setGreen(pixel, min(255, getGreen(pixel) + 45))\n    setBlue(pixel, min(255, getBlue(pixel) + 45))\n\nshow(pic)\nprint("Fatto: foto piu luminosa")\n'}
+];
+let uid=1,files=[],activeId=null,lastSavedAt=null,draftAt=null;
+const active=()=>files.find(f=>f.id===activeId)||null;
+const isDirty=f=>!!f&&(f.dirtyFlag||f.content!==f.savedContent);
+const anyDirty=()=>files.some(isDirty);
+const nowTime=()=>new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+function log(t){output.classList.remove('error');output.textContent+=String(t)+'\n';output.scrollTop=output.scrollHeight;}
+function uniqueName(name){
+  if(!files.some(f=>f.name.toLowerCase()===name.toLowerCase()))return name;
+  const dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';
+  let n=2;while(files.some(f=>f.name.toLowerCase()===(base+'-'+n+ext).toLowerCase()))n++;
+  return base+'-'+n+ext;
 }
-demoImage();
-document.getElementById('reset').onclick=()=>{demoImage();log('Foto demo ripristinata.')};
-document.getElementById('photo').onchange=e=>{
-  const file=e.target.files[0]; if(!file)return;
-  const img=new Image(); img.onload=()=>{
-    const scale=Math.min(640/img.width,420/img.height,1);
-    canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
-    ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    imageData=ctx.getImageData(0,0,canvas.width,canvas.height);log('Foto caricata: '+file.name);
-  }; img.src=URL.createObjectURL(file);
-};
-document.getElementById('download').onclick=()=>{
-  const a=document.createElement('a');a.download='devpad-result.png';a.href=canvas.toDataURL('image/png');a.click();
-};
-document.getElementById('example').onclick=()=>editor&&editor.setValue(starter);
-editor={getValue:()=>document.getElementById('editor').value,setValue:v=>document.getElementById('editor').value=v};
-document.getElementById('editor').value=starter;
-
-function jesPicture(){return {width:canvas.width,height:canvas.height,data:Array.from(imageData.data)}}
-const clamp=v=>Math.max(0,Math.min(255,Math.round(v)));
-function runPython(code){
-  const env={
-    pickAFile:()=>'foto.jpg', makePicture:()=>jesPicture(),
-    getPixels:pic=>Array.from({length:pic.data.length/4},(_,k)=>({pic,i:k*4})),
-    getRed:p=>p.pic.data[p.i], getGreen:p=>p.pic.data[p.i+1], getBlue:p=>p.pic.data[p.i+2],
-    setRed:(p,v)=>p.pic.data[p.i]=clamp(v), setGreen:(p,v)=>p.pic.data[p.i+1]=clamp(v), setBlue:(p,v)=>p.pic.data[p.i+2]=clamp(v),
-    getWidth:pic=>pic.width, getHeight:pic=>pic.height,
-    show:pic=>{canvas.width=pic.width;canvas.height=pic.height;imageData=new ImageData(new Uint8ClampedArray(pic.data),pic.width,pic.height);ctx.putImageData(imageData,0,0)},
-    print:(...a)=>log(a.join(' ')), range:(a,b,c=1)=>{let r=[];if(b===undefined){b=a;a=0}for(let i=a;c>0?i<b:i>b;i+=c)r.push(i);return r},
-    len:x=>x.length, int:x=>parseInt(x), float:x=>parseFloat(x), str:x=>String(x), abs:Math.abs, min:Math.min, max:Math.max,
-    True:true, False:false, None:null
-  };
-  const lines=code.split('\n').map(raw=>({indent:raw.match(/^ */)[0].length,text:raw.trim()})).filter(l=>l.text&&!l.text.startsWith('#'));
-  function expr(e){
-    e=e.replace(/\/\//g,'/').replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\b/g,'!');
-    const names=Object.keys(env);
-    return Function(...names,'return ('+e+')')(...names.map(n=>env[n]));
-  }
-  function execBlock(start,indent){
-    let i=start;
-    while(i<lines.length&&lines[i].indent>=indent){
-      const line=lines[i];
-      if(line.indent>indent) throw new Error('Indentazione sbagliata: '+line.text);
-      let m;
-      if(m=line.text.match(/^for\s+(\w+)\s+in\s+(.+):$/)){
-        const items=expr(m[2]); let j=i+1;
-        while(j<lines.length&&lines[j].indent>indent)j++;
-        for(const item of items){env[m[1]]=item;execBlock(i+1,lines[i+1].indent)}
-        i=j; continue;
-      }
-      if(m=line.text.match(/^if\s+(.+):$/)){
-        let j=i+1; while(j<lines.length&&lines[j].indent>indent)j++;
-        let elseStart=-1;
-        if(j<lines.length&&lines[j].indent===indent&&lines[j].text==='else:'){elseStart=j;j++;while(j<lines.length&&lines[j].indent>indent)j++}
-        if(expr(m[1])) execBlock(i+1,lines[i+1].indent);
-        else if(elseStart>=0) execBlock(elseStart+1,lines[elseStart+1].indent);
-        i=j; continue;
-      }
-      if(m=line.text.match(/^(\w+)\s*\+=\s*(.+)$/)){env[m[1]]+=expr(m[2]);i++;continue}
-      if(m=line.text.match(/^(\w+)\s*=\s*(.+)$/)){env[m[1]]=expr(m[2]);i++;continue}
-      expr(line.text); i++;
+function addFile(name,content,saved){
+  const f={id:uid++,name:uniqueName(name),content:content,savedContent:saved?content:'',dirtyFlag:!saved};
+  files.push(f);return f;
+}
+function autosave(){
+  try{localStorage.setItem('devpad-v2',JSON.stringify({files:files.map(f=>({name:f.name,content:f.content,savedContent:f.savedContent,dirtyFlag:!!f.dirtyFlag})),active:active()?active().name:null}));draftAt=nowTime();}catch(e){}
+}
+function restore(){
+  try{
+    const data=JSON.parse(localStorage.getItem('devpad-v2')||'null');
+    if(data&&Array.isArray(data.files)&&data.files.length){
+      data.files.forEach(f=>{const nf=addFile(String(f.name||'file.py'),String(f.content||''),true);nf.savedContent=String(f.savedContent!=null?f.savedContent:f.content||'');nf.dirtyFlag=!!f.dirtyFlag;});
+      const a=files.find(f=>f.name===data.active);activeId=(a||files[0]).id;return true;
     }
-    return i;
-  }
-  execBlock(0,0);
+  }catch(e){}
+  return false;
 }
-output.textContent='Python pronto. Premi Run.\n';
-document.getElementById('run').onclick=()=>{
-  output.textContent='Eseguo…\n';
-  try{runPython(editor.getValue())}
-  catch(e){log('Errore: '+e.message)}
+function loadExamples(){
+  files=[];activeId=null;
+  const a=addFile(EXAMPLES[0].name,EXAMPLES[0].content,true);
+  addFile(EXAMPLES[1].name,EXAMPLES[1].content,true);
+  activeId=a.id;
+}
+function renderChrome(){
+  const tabs=$('tabs');tabs.innerHTML='';
+  files.forEach(f=>{
+    const tab=document.createElement('div');
+    tab.className='tab'+(f.id===activeId?' active':'');tab.setAttribute('role','tab');tab.title=f.name+(isDirty(f)?' — modifiche non salvate':'');
+    const label=document.createElement('span');label.textContent='🐍 '+f.name;tab.appendChild(label);
+    if(isDirty(f)){const d=document.createElement('span');d.className='dot';d.textContent='●';d.title='Non salvato';tab.appendChild(d);}
+    const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Chiudi '+f.name;
+    x.onclick=e=>{e.stopPropagation();closeFile(f.id);};tab.appendChild(x);
+    tab.onclick=()=>switchTo(f.id);
+    tab.ondblclick=()=>{switchTo(f.id);renameFile();};
+    tabs.appendChild(tab);
+  });
+  const plus=document.createElement('button');plus.className='secondary small';plus.id='newTabBtn';plus.textContent='＋';plus.title='Nuovo file (Alt+N)';plus.onclick=newFile;tabs.appendChild(plus);
+  const list=$('openFiles');list.innerHTML='';
+  files.forEach(f=>{
+    const b=document.createElement('button');b.className='file'+(f.id===activeId?' active':'');
+    b.innerHTML='<span>🐍</span>';
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=f.name;b.appendChild(nm);
+    if(isDirty(f)){const d=document.createElement('span');d.className='dot';d.textContent='●';b.appendChild(d);}
+    b.onclick=()=>switchTo(f.id);list.appendChild(b);
+  });
+  const f=active(),has=!!f;
+  ['savePyBtn','renameBtn','duplicateBtn','closeBtn','runBtn'].forEach(id=>{$(id).disabled=!has;});
+  $('saveProjectBtn').disabled=!files.length;
+  editor.style.display=has?'':'none';$('gutter').style.display=has?'':'none';$('empty').style.display=has?'none':'flex';
+  $('fileHint').textContent=has?(f.name+' · '+f.content.split('\n').length+' righe'):'';
+  document.title=(has&&isDirty(f)?'● ':'')+(has?f.name+' — ':'')+'DevPad';
+  updateStatus();updateGutter();updateFindCount();
+}
+function updateGutter(){
+  const f=active();if(!f){$('gutter').innerHTML='';return;}
+  const lines=editor.value.split('\n').length;let html='';
+  for(let i=1;i<=lines;i++)html+='<div>'+i+'</div>';
+  $('gutter').innerHTML=html;$('gutter').scrollTop=editor.scrollTop;
+}
+function cursorLineCol(){
+  const pos=editor.selectionStart||0,before=editor.value.slice(0,pos);
+  return{line:before.split('\n').length,col:pos-before.lastIndexOf('\n')};
+}
+function updateStatus(){
+  const f=active(),lc=cursorLineCol();
+  $('cursorPos').textContent='Riga '+lc.line+', Colonna '+lc.col;
+  const ss=$('saveState');
+  if(!f){ss.textContent='Nessun file aperto';ss.className='';}
+  else if(isDirty(f)){ss.textContent='● Non salvato: '+f.name;ss.className='dirty';}
+  else{ss.textContent='✓ Salvato'+(lastSavedAt?' alle '+lastSavedAt:'')+': '+f.name;ss.className='';}
+  $('draftState').textContent=draftAt?'Bozza nel browser: '+draftAt:'';
+}
+function switchTo(id){
+  const f=files.find(x=>x.id===id);if(!f)return;
+  activeId=id;editor.value=f.content;editor.scrollTop=0;editor.scrollLeft=0;
+  renderChrome();
+}
+function syncFromEditor(){
+  const f=active();if(!f)return;
+  f.content=editor.value;autosave();renderChrome();
+}
+function newFile(){
+  let n=1;while(files.some(f=>f.name==='senza-titolo-'+n+'.py'))n++;
+  const f=addFile('senza-titolo-'+n+'.py','# Nuovo file Python / JES\npic = makePicture(pickAFile())\n\n# Scrivi qui il tuo codice, poi premi Run.\n\nshow(pic)\n',false);
+  switchTo(f.id);autosave();renderChrome();editor.focus();
+  log('Nuovo file: '+f.name);
+}
+function openExample(i){
+  const ex=EXAMPLES[i],existing=files.find(f=>f.name===ex.name);
+  if(existing){switchTo(existing.id);return;}
+  const f=addFile(ex.name,ex.content,true);switchTo(f.id);autosave();renderChrome();
+  log('Esempio aperto: '+f.name);
+}
+function cleanName(name){
+  name=String(name||'').trim().replace(/[\\\/:*?"<>|]/g,'-');
+  if(!name)return '';
+  if(!/\.[A-Za-z0-9]+$/.test(name))name+='.py';
+  return name;
+}
+function renameFile(){
+  const f=active();if(!f)return;
+  const answer=prompt('Nuovo nome del file:',f.name);if(answer===null)return;
+  const name=cleanName(answer);
+  if(!name){alert('Nome non valido.');return;}
+  if(files.some(x=>x.id!==f.id&&x.name.toLowerCase()===name.toLowerCase())){alert('Esiste gia un file chiamato '+name);return;}
+  if(name!==f.name){f.name=name;f.dirtyFlag=true;autosave();renderChrome();log('File rinominato: '+name+' (non salvato)');}
+}
+function duplicateFile(){
+  const f=active();if(!f)return;
+  const dot=f.name.lastIndexOf('.'),base=dot>0?f.name.slice(0,dot):f.name,ext=dot>0?f.name.slice(dot):'.py';
+  const copy=addFile(base+'-copia'+ext,f.content,false);
+  switchTo(copy.id);autosave();renderChrome();log('Duplicato creato: '+copy.name+' (non salvato)');
+}
+function closeFile(id){
+  const f=files.find(x=>x.id===id);if(!f)return;
+  if(isDirty(f)&&!confirm('"'+f.name+'" ha modifiche non salvate. Chiuderlo comunque?'))return;
+  const idx=files.indexOf(f);files.splice(idx,1);
+  if(activeId===id){
+    const next=files[Math.min(idx,files.length-1)];
+    if(next){switchTo(next.id);}else{activeId=null;editor.value='';renderChrome();}
+  }else renderChrome();
+  autosave();renderChrome();log('Scheda chiusa: '+f.name);
+}
+function download(name,content,type){
+  const blob=content instanceof Blob?content:new Blob([content],{type:type||'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function savePy(){
+  const f=active();if(!f)return;
+  f.content=editor.value;
+  download(f.name,f.content,'text/x-python;charset=utf-8');
+  f.savedContent=f.content;f.dirtyFlag=false;lastSavedAt=nowTime();
+  autosave();renderChrome();log('Salvato '+f.name+' alle '+lastSavedAt+'.');
+}
+function saveProject(){
+  if(!files.length)return;
+  const f=active();if(f)f.content=editor.value;
+  const answer=prompt('Nome del progetto:','progetto-devpad');if(answer===null)return;
+  const name=(cleanName(answer).replace(/\.py$/i,'')||'progetto-devpad')+'.devpad';
+  const project={app:'DevPad',version:2,active:f?f.name:null,files:files.map(x=>({name:x.name,content:x.content}))};
+  download(name,JSON.stringify(project,null,2),'application/json;charset=utf-8');
+  files.forEach(x=>{x.savedContent=x.content;x.dirtyFlag=false;});
+  lastSavedAt=nowTime();autosave();renderChrome();
+  log('Progetto salvato: '+name+' ('+files.length+' file). Riaprilo con Apri…');
+}
+function openChosenFile(file){
+  file.text().then(text=>{
+    let project=null;
+    try{const parsed=JSON.parse(text);if(parsed&&parsed.app==='DevPad'&&Array.isArray(parsed.files))project=parsed;}catch(e){}
+    if(project){
+      if(anyDirty()&&!confirm('Hai modifiche non salvate. Aprire il progetto e sostituire le schede attuali?'))return;
+      files=[];activeId=null;
+      project.files.forEach(pf=>addFile(cleanName(pf.name)||'file.py',String(pf.content||''),true));
+      if(!files.length)addFile('main.py','',true);
+      const a=files.find(x=>x.name===project.active);switchTo((a||files[0]).id);
+      lastSavedAt=nowTime();autosave();renderChrome();
+      log('Progetto aperto: '+file.name+' ('+files.length+' file).');
+    }else{
+      const f=addFile(cleanName(file.name)||'file.py',text,true);
+      switchTo(f.id);autosave();renderChrome();log('File aperto: '+f.name);
+    }
+  }).catch(()=>{output.classList.add('error');output.textContent='Non riesco a leggere '+file.name;});
+}
+/* Cerca e sostituisci */
+function toggleFind(showReplace){
+  $('findBar').classList.add('open');
+  const sel=editor.value.slice(editor.selectionStart,editor.selectionEnd);
+  if(sel&&sel.indexOf('\n')<0)$('findInput').value=sel;
+  updateFindCount();
+  (showReplace?$('replaceInput'):$('findInput')).focus();
+  $('findInput').select();
+}
+function closeFind(){$('findBar').classList.remove('open');editor.focus();}
+function findMatches(){
+  const q=$('findInput').value;if(!q)return[];
+  const hay=$('caseCheck').checked?editor.value:editor.value.toLowerCase();
+  const needle=$('caseCheck').checked?q:q.toLowerCase();const out=[];let i=0;
+  while((i=hay.indexOf(needle,i))>=0){out.push(i);i+=Math.max(1,needle.length);}
+  return out;
+}
+function updateFindCount(){
+  if(!$('findBar').classList.contains('open'))return;
+  const q=$('findInput').value,n=findMatches().length;
+  $('findCount').textContent=q?(n?n+' occorrenze':'Nessuna occorrenza'):'';
+}
+function findNext(){
+  const q=$('findInput').value,matches=findMatches();
+  if(!q||!matches.length){updateFindCount();return;}
+  const from=editor.selectionEnd;
+  const idx=matches.find(m=>m>=from);
+  const start=idx===undefined?matches[0]:idx;
+  editor.focus();editor.setSelectionRange(start,start+q.length);updateStatus();
+}
+function replaceOne(){
+  const q=$('findInput').value;if(!q)return;
+  const sel=editor.value.slice(editor.selectionStart,editor.selectionEnd);
+  const same=$('caseCheck').checked?sel===q:sel.toLowerCase()===q.toLowerCase();
+  if(!same){findNext();return;}
+  const start=editor.selectionStart;
+  editor.setRangeText($('replaceInput').value,start,editor.selectionEnd,'end');
+  syncFromEditor();findNext();
+}
+function replaceAll(){
+  const q=$('findInput').value;if(!q)return;
+  const matches=findMatches();if(!matches.length){updateFindCount();return;}
+  let text=editor.value;
+  for(let i=matches.length-1;i>=0;i--)text=text.slice(0,matches[i])+$('replaceInput').value+text.slice(matches[i]+q.length);
+  editor.value=text;syncFromEditor();
+  log('Sostituite '+matches.length+' occorrenze di "'+q+'".');updateFindCount();
+}
+/* Foto e anteprima */
+let sourceData=null,lastPic=null;
+function rememberSource(){sourceData=ctx.getImageData(0,0,canvas.width,canvas.height);}
+function demoImage(){
+  canvas.width=640;canvas.height=420;
+  const g=ctx.createLinearGradient(0,0,640,420);g.addColorStop(0,'#06b6d4');g.addColorStop(.5,'#7c3aed');g.addColorStop(1,'#ec4899');
+  ctx.fillStyle=g;ctx.fillRect(0,0,640,420);
+  ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(470,105,58,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#22c55e';ctx.beginPath();ctx.moveTo(0,420);ctx.lineTo(210,210);ctx.lineTo(390,420);ctx.closePath();ctx.fill();
+  ctx.fillStyle='white';ctx.font='bold 34px sans-serif';ctx.fillText('DevPad',34,66);
+  rememberSource();
+}
+$('demoBtn').onclick=()=>{demoImage();log('Foto demo ripristinata.');};
+$('photo').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image();
+  img.onload=()=>{
+    const scale=Math.min(800/img.width,800/img.height,1);
+    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);rememberSource();
+    URL.revokeObjectURL(img.src);log('Foto caricata: '+file.name+' ('+canvas.width+'×'+canvas.height+'). Premi Run.');
+  };
+  img.onerror=()=>{output.classList.add('error');output.textContent='Non riesco a caricare questa immagine.';};
+  img.src=URL.createObjectURL(file);e.target.value='';
 };
+$('downloadBtn').onclick=()=>{canvas.toBlob(b=>{if(b)download('risultato-devpad.png',b);},'image/png');};
+/* Mini interprete Python/JES, incluso nella pagina: zero script esterni */
+function clamp(v){return Math.max(0,Math.min(255,Math.round(Number(v)||0)));}
+function makeEnv(){
+  const env={True:true,False:false,None:null,min:Math.min,max:Math.max,abs:Math.abs,round:Math.round,int:v=>Math.trunc(Number(v)),float:Number,str:String,len:v=>v.length};
+  env.range=function(a,b,c){let s=0,e=a,step=c||1;if(b!==undefined){s=a;e=b;}const out=[];if(step>0){for(let i=s;i<e;i+=step)out.push(i);}else if(step<0){for(let i=s;i>e;i+=step)out.push(i);}return out;};
+  env.pickAFile=()=>'foto';
+  env.makePicture=function(){
+    const data=new ImageData(new Uint8ClampedArray(sourceData.data),sourceData.width,sourceData.height);
+    const pic={width:sourceData.width,height:sourceData.height,data:data};lastPic=pic;return pic;
+  };
+  env.makeEmptyPicture=function(w,h){const pic={width:w,height:h,data:new ImageData(w,h)};lastPic=pic;return pic;};
+  env.getPixels=pic=>{const out=[];for(let i=0;i<pic.width*pic.height;i++)out.push({pic:pic,i:i,x:i%pic.width,y:Math.floor(i/pic.width)});return out;};
+  env.getPixel=(pic,x,y)=>({pic:pic,i:y*pic.width+x,x:x,y:y});
+  env.getWidth=pic=>pic.width;env.getHeight=pic=>pic.height;
+  env.getX=p=>p.x;env.getY=p=>p.y;
+  env.getRed=p=>p.pic.data.data[p.i*4];env.getGreen=p=>p.pic.data.data[p.i*4+1];env.getBlue=p=>p.pic.data.data[p.i*4+2];
+  env.setRed=(p,v)=>{p.pic.data.data[p.i*4]=clamp(v);};
+  env.setGreen=(p,v)=>{p.pic.data.data[p.i*4+1]=clamp(v);};
+  env.setBlue=(p,v)=>{p.pic.data.data[p.i*4+2]=clamp(v);};
+  env.show=pic=>{canvas.width=pic.width;canvas.height=pic.height;ctx.putImageData(pic.data,0,0);lastPic=pic;};
+  env.print=function(){log(Array.from(arguments).map(v=>v===null?'None':String(v)).join(' '));};
+  return env;
+}
+function stripComment(line){
+  let quote=null;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(quote){if(ch===quote&&line[i-1]!=='\\')quote=null;}
+    else if(ch==='"'||ch==="'")quote=ch;
+    else if(ch==='#')return line.slice(0,i);
+  }
+  return line;
+}
+function parse(code){
+  return code.replace(/\t/g,'    ').split('\n').map((raw,idx)=>{
+    const text=stripComment(raw).replace(/\s+$/,'');
+    return{indent:text.match(/^ */)[0].length,text:text.trim(),line:idx+1};
+  }).filter(n=>n.text);
+}
+function blockAfter(nodes,i){
+  const indent=nodes[i].indent,block=[];let j=i+1;
+  while(j<nodes.length&&nodes[j].indent>indent){block.push(nodes[j]);j++;}
+  return{block:block,next:j};
+}
+function splitArgs(s){
+  const out=[];let depth=0,quote=null,start=0;
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(quote){if(ch===quote&&s[i-1]!=='\\')quote=null;continue;}
+    if(ch==='"'||ch==="'")quote=ch;
+    else if('([{'.indexOf(ch)>=0)depth++;
+    else if(')]}'.indexOf(ch)>=0)depth--;
+    else if(ch===','&&depth===0){out.push(s.slice(start,i).trim());start=i+1;}
+  }
+  const last=s.slice(start).trim();if(last)out.push(last);
+  return out;
+}
+function pyToJs(expr){
+  const parts=expr.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g);
+  return parts.map((part,idx)=>{
+    if(idx%2===1)return part;
+    let s=part.replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\b/g,'!');
+    let prev;
+    do{prev=s;s=s.replace(/(\([^()]*\)|[\w.]+(?:\([^()]*\))?|\d+(?:\.\d+)?)\s*\/\/\s*(\([^()]*\)|[\w.]+(?:\([^()]*\))?|\d+(?:\.\d+)?)/g,'Math.floor($1/$2)');}while(s!==prev);
+    return s;
+  }).join('');
+}
+function evalExpr(expr,env){
+  return new Function('env','with(env){return ('+pyToJs(expr)+');}')(env);
+}
+function execBlock(nodes,env){
+  let i=0;
+  while(i<nodes.length){
+    const node=nodes[i],t=node.text;
+    try{
+      if(/^(import\s|from\s+\S+\s+import\s)/.test(t)){i++;continue;}
+      let m=t.match(/^def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*:$/);
+      if(m){
+        const params=m[2].split(',').map(s=>s.trim()).filter(Boolean);
+        const got=blockAfter(nodes,i),body=got.block;
+        env[m[1]]=function(){
+          const local=Object.create(env);
+          params.forEach((p,idx)=>{local[p]=arguments[idx];});
+          try{execBlock(body,local);}catch(e){if(e&&e.__devpadReturn)return e.value;throw e;}
+          return null;
+        };
+        i=got.next;continue;
+      }
+      if(t==='return'||/^return\s/.test(t))throw{__devpadReturn:true,value:t==='return'?null:evalExpr(t.slice(6).trim(),env)};
+      if(/^for\s/.test(t)){
+        m=t.match(/^for\s+([A-Za-z_]\w*)\s+in\s+(.+):$/);
+        if(!m)throw new Error('for non valido: '+t);
+        const got=blockAfter(nodes,i),items=evalExpr(m[2],env);
+        for(const item of items){env[m[1]]=item;execBlock(got.block,env);}
+        i=got.next;continue;
+      }
+      if(/^while\s/.test(t)){
+        m=t.match(/^while\s+(.+):$/);if(!m)throw new Error('while non valido: '+t);
+        const got=blockAfter(nodes,i);let guard=0;
+        while(evalExpr(m[1],env)){if(++guard>200000)throw new Error('while troppo lungo: fermato per sicurezza');execBlock(got.block,env);}
+        i=got.next;continue;
+      }
+      if(/^if\s/.test(t)){
+        const branches=[];let j=i;
+        while(j<nodes.length&&nodes[j].indent===node.indent&&/^(if|elif|else)\b/.test(nodes[j].text)){
+          const head=nodes[j].text,got=blockAfter(nodes,j);
+          const cond=head.startsWith('else')?null:head.replace(/^(if|elif)\s+/,'').replace(/:$/,'');
+          branches.push({cond:cond,block:got.block});j=got.next;
+          if(head.startsWith('else'))break;
+        }
+        for(const branch of branches){if(branch.cond===null||evalExpr(branch.cond,env)){execBlock(branch.block,env);break;}}
+        i=j;continue;
+      }
+      if(/^(elif|else)\b/.test(t))throw new Error('"'+t.split(' ')[0]+'" senza if prima');
+      m=t.match(/^([A-Za-z_]\w*)\s*(\+|-|\*|\/|%)?=\s*(.+)$/);
+      if(m&&t.indexOf('==')<0){
+        const value=evalExpr(m[3],env);
+        if(m[2]){const cur=env[m[1]];env[m[1]]=m[2]==='+'?cur+value:m[2]==='-'?cur-value:m[2]==='*'?cur*value:m[2]==='/'?cur/value:cur%value;}
+        else env[m[1]]=value;
+        i++;continue;
+      }
+      evalExpr(t,env);i++;
+    }catch(e){
+      if(e&&e.__devpadReturn)throw e;
+      if(e&&e.__devpadLine)throw e;
+      const err=new Error(e&&e.message?e.message:String(e));err.__devpadLine=node.line;throw err;
+    }
+  }
+}
+function run(){
+  const f=active();if(!f)return;
+  f.content=editor.value;
+  output.classList.remove('error');output.textContent='';
+  lastPic=null;
+  if(sourceData){canvas.width=sourceData.width;canvas.height=sourceData.height;ctx.putImageData(sourceData,0,0);}
+  try{
+    execBlock(parse(f.content),makeEnv());
+    if(lastPic){canvas.width=lastPic.width;canvas.height=lastPic.height;ctx.putImageData(lastPic.data,0,0);}
+    log('✓ Run completato: '+f.name+' ('+nowTime()+')');
+  }catch(e){
+    output.classList.add('error');
+    output.textContent='Errore'+(e.__devpadLine?' alla riga '+e.__devpadLine:'')+' in '+f.name+': '+(e.message||e)+'\nControlla la riga indicata e riprova.';
+    if(e.__devpadLine){
+      const lines=editor.value.split('\n');let pos=0;
+      for(let k=0;k<e.__devpadLine-1&&k<lines.length;k++)pos+=lines[k].length+1;
+      editor.focus();editor.setSelectionRange(pos,pos+(lines[e.__devpadLine-1]||'').length);updateStatus();
+    }
+  }
+}
+/* Eventi */
+const examplesBox=$('examples');
+EXAMPLES.forEach((ex,i)=>{
+  const b=document.createElement('button');b.className='file';
+  b.innerHTML='<span>🐍</span>';const nm=document.createElement('span');nm.className='nm';nm.textContent=ex.name;b.appendChild(nm);
+  b.onclick=()=>openExample(i);examplesBox.appendChild(b);
+});
+editor.addEventListener('input',syncFromEditor);
+editor.addEventListener('scroll',()=>{$('gutter').scrollTop=editor.scrollTop;});
+['keyup','click','select'].forEach(ev=>editor.addEventListener(ev,updateStatus));
+editor.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){
+    e.preventDefault();
+    const start=editor.selectionStart,end=editor.selectionEnd;
+    if(!e.shiftKey&&start===end){editor.setRangeText('    ',start,end,'end');}
+    else{
+      const lineStart=editor.value.lastIndexOf('\n',start-1)+1;
+      const segment=editor.value.slice(lineStart,end);
+      const changed=e.shiftKey?segment.replace(/^ {1,4}/gm,''):segment.replace(/^/gm,'    ');
+      editor.setRangeText(changed,lineStart,end,'select');
+    }
+    syncFromEditor();
+  }else if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey){
+    const pos=editor.selectionStart,lineStart=editor.value.lastIndexOf('\n',pos-1)+1;
+    const line=editor.value.slice(lineStart,pos),indent=(line.match(/^ */)||[''])[0];
+    const extra=/:\s*$/.test(line)?'    ':'';
+    if(indent||extra){e.preventDefault();editor.setRangeText('\n'+indent+extra,pos,editor.selectionEnd,'end');syncFromEditor();}
+  }
+});
+document.addEventListener('keydown',e=>{
+  const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
+  if(mod&&key==='s'){e.preventDefault();if(e.shiftKey)saveProject();else savePy();}
+  else if(mod&&key==='o'){e.preventDefault();$('openFile').click();}
+  else if(mod&&key==='f'){e.preventDefault();toggleFind(false);}
+  else if(mod&&key==='h'){e.preventDefault();toggleFind(true);}
+  else if(mod&&e.key==='Enter'){e.preventDefault();run();}
+  else if(e.altKey&&key==='n'){e.preventDefault();newFile();}
+  else if(e.altKey&&key==='w'){e.preventDefault();if(activeId)closeFile(activeId);}
+  else if(e.key==='Escape'){$('help').classList.remove('open');if($('findBar').classList.contains('open'))closeFind();}
+});
+window.addEventListener('beforeunload',e=>{if(anyDirty()){e.preventDefault();e.returnValue='';}});
+$('newBtn').onclick=newFile;$('newBtn2').onclick=newFile;$('emptyNewBtn').onclick=newFile;
+$('openBtn').onclick=()=>$('openFile').click();
+$('openFile').onchange=e=>{const file=e.target.files[0];if(file)openChosenFile(file);e.target.value='';};
+$('savePyBtn').onclick=savePy;$('saveProjectBtn').onclick=saveProject;
+$('renameBtn').onclick=renameFile;$('duplicateBtn').onclick=duplicateFile;
+$('closeBtn').onclick=()=>{if(activeId)closeFile(activeId);};
+$('runBtn').onclick=run;
+$('findBtn').onclick=()=>toggleFind(false);
+$('findCloseBtn').onclick=closeFind;
+$('findNextBtn').onclick=findNext;
+$('replaceBtn').onclick=replaceOne;
+$('replaceAllBtn').onclick=replaceAll;
+$('findInput').addEventListener('input',updateFindCount);
+$('caseCheck').addEventListener('change',updateFindCount);
+$('findInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findNext();}});
+$('replaceInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();replaceOne();}});
+$('helpBtn').onclick=()=>$('help').classList.add('open');
+$('helpCloseBtn').onclick=()=>$('help').classList.remove('open');
+$('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').classList.remove('open');});
+$('menuBtn').onclick=()=>document.body.classList.toggle('showSide');
+$('resetBtn').onclick=()=>{
+  if(anyDirty()&&!confirm('Hai modifiche non salvate. Ripristinare gli esempi e perderle?'))return;
+  try{localStorage.removeItem('devpad-v2');}catch(e){}
+  loadExamples();switchTo(activeId);autosave();renderChrome();log('Esempi ripristinati.');
+};
+/* Avvio */
+demoImage();
+if(!restore())loadExamples();
+switchTo(activeId);
+autosave();renderChrome();
+output.textContent='DevPad v0.2 alpha pronto. Scheda attiva: '+(active()?active().name:'nessuna')+'. Premi Run.\n';
 </script>
 </body>
 </html>
