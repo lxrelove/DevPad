@@ -363,7 +363,7 @@ function syncFromEditor(){
 }
 function newFile(){
   let n=1;while(files.some(f=>f.name==='senza-titolo-'+n+'.py'))n++;
-  const f=addFile('senza-titolo-'+n+'.py','# Nuovo file Python / JES\npic = makePicture(pickAFile())\n\n# Scrivi qui il tuo codice, poi Modifica e guarda l’anteprima live; per Python/JES premi Run.\n\nshow(pic)\n',false);
+  const f=addFile('senza-titolo-'+n+'.py','# Nuovo file Python / JES\npic = makePicture(pickAFile())\n\n# Scrivi qui il tuo codice, poi premi Run.\n\nshow(pic)\n',false);
   switchTo(f.id);autosave();renderChrome();editor.focus();
   log('Nuovo file: '+f.name);
 }
@@ -391,7 +391,7 @@ async function renameFile(){
   const name=cleanName(answer);
   if(!name){await showDialog({title:'Nome non valido',message:'Scrivi un nome per il file.',ok:'OK',cancel:false});return;}
   if(files.some(x=>x.id!==f.id&&x.name.toLowerCase()===name.toLowerCase())){await showDialog({title:'Nome gia usato',message:'Esiste gia un file chiamato '+name,ok:'OK',cancel:false});return;}
-  if(name!==f.name){f.name=name;f.dirtyFlag=true;autosave();renderChrome();log('File rinominato: '+name+' (non salvato)');}
+  if(name!==f.name){f.name=name;f.dirtyFlag=true;autosave();renderChrome();setPreviewMode(isWeb(f)?'site':'image');log('File rinominato: '+name+' (non salvato)');}
 }
 function duplicateFile(){
   const f=active();if(!f)return;
