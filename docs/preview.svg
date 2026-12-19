@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
 <rect width="1200" height="675" fill="#0d1117"/>
 <rect width="1200" height="56" fill="#161b22"/>
-<text x="24" y="36" font-family="sans-serif" font-size="22" font-weight="bold" fill="#e6edf3">Editor iPad JES</text>
-<text x="235" y="36" font-family="sans-serif" font-size="15" fill="#8b949e">alpha · VS Code fuori, JES dentro</text>
+<text x="24" y="36" font-family="sans-serif" font-size="22" font-weight="bold" fill="#e6edf3">DevPad</text>
+<text x="130" y="36" font-family="sans-serif" font-size="15" fill="#8b949e">alpha · VS Code-style editor for iPad · first feature: JES</text>
 <rect x="1040" y="12" width="120" height="34" rx="8" fill="#238636"/>
 <text x="1072" y="35" font-family="sans-serif" font-size="16" font-weight="bold" fill="white">▶ Run</text>
 <rect y="56" width="210" height="619" fill="#0d1117"/>
@@ -28,7 +28,7 @@
 <rect x="848" y="112" width="324" height="260" rx="14" fill="url(#g)"/>
 <circle cx="1090" cy="180" r="38" fill="#facc15"/>
 <path d="M848 372 L990 235 L1090 372 Z" fill="#22c55e"/>
-<text x="872" y="160" font-family="sans-serif" font-size="26" font-weight="bold" fill="white">JES su iPad</text>
+<text x="872" y="160" font-family="sans-serif" font-size="26" font-weight="bold" fill="white">DevPad</text>
 <rect x="848" y="396" width="140" height="40" rx="8" fill="#21262d" stroke="#30363d"/>
 <text x="868" y="422" font-family="sans-serif" font-size="15" fill="#e6edf3">Carica foto</text>
 <rect x="1002" y="396" width="170" height="40" rx="8" fill="#21262d" stroke="#30363d"/>
