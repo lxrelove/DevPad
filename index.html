@@ -50,7 +50,7 @@ canvas{width:100%;height:auto;background:#010409;border:1px solid #30363d;border
 input[type=file]{display:none}
 #statusBar{min-height:29px;display:flex;align-items:center;gap:16px;padding:4px 12px;background:#1f3a5f;color:#dbeafe;font-size:12.5px;flex-wrap:wrap}
 #statusBar .sp{flex:1}#saveState.dirty{color:#fbbf24;font-weight:700}
-#help{position:fixed;inset:0;background:rgba(1,4,9,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
+#dialog{position:fixed;inset:0;background:rgba(1,4,9,.72);display:none;align-items:center;justify-content:center;z-index:30;padding:18px}#dialog.open{display:flex}#dialog .card{background:#161b22;border:1px solid #30363d;border-radius:14px;max-width:440px;width:100%;padding:20px}#dialog h2{margin:0 0 8px;font-size:17px}#dialog p{color:#8b949e;line-height:1.5}#dialogInput{width:100%;background:#0d1117;border:1px solid #30363d;border-radius:8px;color:#e6edf3;padding:10px;font-size:14px;margin:6px 0 14px} #help{position:fixed;inset:0;background:rgba(1,4,9,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
 #help.open{display:flex}
 #help .card{background:#161b22;border:1px solid #30363d;border-radius:14px;max-width:560px;width:100%;padding:20px;max-height:88dvh;overflow:auto}
 #help table{width:100%;border-collapse:collapse;font-size:13.5px}#help td{padding:6px 4px;border-bottom:1px solid #21262d}
@@ -130,7 +130,7 @@ input[type=file]{display:none}
 <span class="opt">Ctrl/Cmd+S salva .py · Ctrl/Cmd+Invio Run · Ctrl/Cmd+F cerca</span>
 <span>Python / JES</span>
 </footer>
-<div id="help" role="dialog" aria-label="Scorciatoie da tastiera">
+<div id="dialog" role="dialog" aria-modal="true"><div class="card"><h2 id="dialogTitle"></h2><p id="dialogMessage"></p><input type="text" id="dialogInput"><div class="row" style="justify-content:flex-end;margin:0"><button class="secondary" id="dialogCancel">Annulla</button><button id="dialogOk">OK</button></div></div></div><div id="help" role="dialog" aria-label="Scorciatoie da tastiera">
 <div class="card">
 <h2 style="margin-top:0">Scorciatoie</h2>
 <table>
@@ -271,12 +271,12 @@ function cleanName(name){
   if(!/\.[A-Za-z0-9]+$/.test(name))name+='.py';
   return name;
 }
-function renameFile(){
+async function renameFile(){
   const f=active();if(!f)return;
-  const answer=prompt('Nuovo nome del file:',f.name);if(answer===null)return;
+  const answer=await showDialog({title:'Rinomina file',message:'Nuovo nome del file:',input:f.name,ok:'Rinomina'});if(answer===null)return;
   const name=cleanName(answer);
-  if(!name){alert('Nome non valido.');return;}
-  if(files.some(x=>x.id!==f.id&&x.name.toLowerCase()===name.toLowerCase())){alert('Esiste gia un file chiamato '+name);return;}
+  if(!name){await showDialog({title:'Nome non valido',message:'Scrivi un nome per il file.',ok:'OK',cancel:false});return;}
+  if(files.some(x=>x.id!==f.id&&x.name.toLowerCase()===name.toLowerCase())){await showDialog({title:'Nome gia usato',message:'Esiste gia un file chiamato '+name,ok:'OK',cancel:false});return;}
   if(name!==f.name){f.name=name;f.dirtyFlag=true;autosave();renderChrome();log('File rinominato: '+name+' (non salvato)');}
 }
 function duplicateFile(){
@@ -285,9 +285,9 @@ function duplicateFile(){
   const copy=addFile(base+'-copia'+ext,f.content,false);
   switchTo(copy.id);autosave();renderChrome();log('Duplicato creato: '+copy.name+' (non salvato)');
 }
-function closeFile(id){
+async function closeFile(id){
   const f=files.find(x=>x.id===id);if(!f)return;
-  if(isDirty(f)&&!confirm('"'+f.name+'" ha modifiche non salvate. Chiuderlo comunque?'))return;
+  if(isDirty(f)&&!(await showDialog({title:'Chiudi scheda',message:'"'+f.name+'" ha modifiche non salvate. Chiuderlo comunque?',ok:'Chiudi comunque'})))return;
   const idx=files.indexOf(f);files.splice(idx,1);
   if(activeId===id){
     const next=files[Math.min(idx,files.length-1)];
@@ -308,10 +308,10 @@ function savePy(){
   f.savedContent=f.content;f.dirtyFlag=false;lastSavedAt=nowTime();
   autosave();renderChrome();log('Salvato '+f.name+' alle '+lastSavedAt+'.');
 }
-function saveProject(){
+async function saveProject(){
   if(!files.length)return;
   const f=active();if(f)f.content=editor.value;
-  const answer=prompt('Nome del progetto:','progetto-devpad');if(answer===null)return;
+  const answer=await showDialog({title:'Salva progetto',message:'Nome del progetto (.devpad):',input:'progetto-devpad',ok:'Salva progetto'});if(answer===null)return;
   const name=(cleanName(answer).replace(/\.py$/i,'')||'progetto-devpad')+'.devpad';
   const project={app:'DevPad',version:2,active:f?f.name:null,files:files.map(x=>({name:x.name,content:x.content}))};
   download(name,JSON.stringify(project,null,2),'application/json;charset=utf-8');
@@ -320,11 +320,11 @@ function saveProject(){
   log('Progetto salvato: '+name+' ('+files.length+' file). Riaprilo con Apri…');
 }
 function openChosenFile(file){
-  file.text().then(text=>{
+  file.text().then(async text=>{
     let project=null;
     try{const parsed=JSON.parse(text);if(parsed&&parsed.app==='DevPad'&&Array.isArray(parsed.files))project=parsed;}catch(e){}
     if(project){
-      if(anyDirty()&&!confirm('Hai modifiche non salvate. Aprire il progetto e sostituire le schede attuali?'))return;
+      if(anyDirty()&&!(await showDialog({title:'Apri progetto',message:'Hai modifiche non salvate. Aprire il progetto e sostituire le schede attuali?',ok:'Apri comunque'})))return;
       files=[];activeId=null;
       project.files.forEach(pf=>addFile(cleanName(pf.name)||'file.py',String(pf.content||''),true));
       if(!files.length)addFile('main.py','',true);
@@ -357,7 +357,7 @@ function findMatches(){
 function updateFindCount(){
   if(!$('findBar').classList.contains('open'))return;
   const q=$('findInput').value,n=findMatches().length;
-  $('findCount').textContent=q?(n?n+' occorrenze':'Nessuna occorrenza'):'';
+  $('findCount').textContent=q?(n?n+(n===1?' occorrenza':' occorrenze'):'Nessuna occorrenza'):'';
 }
 function findNext(){
   const q=$('findInput').value,matches=findMatches();
@@ -559,7 +559,7 @@ function run(){
     }
   }
 }
-/* Eventi */
+/* Finestra di dialogo interna: niente prompt/confirm del browser */ let dialogResolve=null; function showDialog(opts){return new Promise(res=>{dialogResolve=res;$('dialogTitle').textContent=opts.title;$('dialogMessage').textContent=opts.message||'';const inp=$('dialogInput');inp.style.display=opts.input!==undefined?'':'none';inp.value=opts.input||'';$('dialogOk').textContent=opts.ok||'OK';$('dialogCancel').style.display=opts.cancel===false?'none':'';$('dialog').classList.add('open');setTimeout(()=>{if(opts.input!==undefined){inp.focus();inp.select();}else $('dialogOk').focus();},30);});} function closeDialog(value){$('dialog').classList.remove('open');if(dialogResolve){const r=dialogResolve;dialogResolve=null;r(value);}} /* Eventi */
 const examplesBox=$('examples');
 EXAMPLES.forEach((ex,i)=>{
   const b=document.createElement('button');b.className='file';
@@ -597,7 +597,7 @@ document.addEventListener('keydown',e=>{
   else if(mod&&e.key==='Enter'){e.preventDefault();run();}
   else if(e.altKey&&key==='n'){e.preventDefault();newFile();}
   else if(e.altKey&&key==='w'){e.preventDefault();if(activeId)closeFile(activeId);}
-  else if(e.key==='Escape'){$('help').classList.remove('open');if($('findBar').classList.contains('open'))closeFind();}
+  else if(e.key==='Escape'){if($('dialog').classList.contains('open')){$('dialogCancel').click();return;}$('help').classList.remove('open');if($('findBar').classList.contains('open'))closeFind();}
 });
 window.addEventListener('beforeunload',e=>{if(anyDirty()){e.preventDefault();e.returnValue='';}});
 $('newBtn').onclick=newFile;$('newBtn2').onclick=newFile;$('emptyNewBtn').onclick=newFile;
@@ -616,12 +616,12 @@ $('findInput').addEventListener('input',updateFindCount);
 $('caseCheck').addEventListener('change',updateFindCount);
 $('findInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findNext();}});
 $('replaceInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();replaceOne();}});
-$('helpBtn').onclick=()=>$('help').classList.add('open');
+$('dialogOk').onclick=()=>closeDialog($('dialogInput').style.display==='none'?true:$('dialogInput').value); $('dialogCancel').onclick=()=>closeDialog($('dialogInput').style.display==='none'?false:null); $('dialogInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dialogOk').click();}}); $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialogCancel').click();}); $('helpBtn').onclick=()=>$('help').classList.add('open');
 $('helpCloseBtn').onclick=()=>$('help').classList.remove('open');
 $('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').classList.remove('open');});
 $('menuBtn').onclick=()=>document.body.classList.toggle('showSide');
-$('resetBtn').onclick=()=>{
-  if(anyDirty()&&!confirm('Hai modifiche non salvate. Ripristinare gli esempi e perderle?'))return;
+$('resetBtn').onclick=async()=>{
+  if(anyDirty()&&!(await showDialog({title:'Ripristina esempi',message:'Hai modifiche non salvate. Ripristinare gli esempi e perderle?',ok:'Ripristina'})))return;
   try{localStorage.removeItem('devpad-v2');}catch(e){}
   loadExamples();switchTo(activeId);autosave();renderChrome();log('Esempi ripristinati.');
 };
