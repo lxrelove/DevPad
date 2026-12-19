@@ -893,8 +893,8 @@ const styleTag='<style>\n'+css.replace(/<\/style/gi,'<\\/style')+'\n</style>';
 if(/<link[^>]*href=["'][^"']*style\.css["'][^>]*>/i.test(html))html=html.replace(/<link[^>]*href=["'][^"']*style\.css["'][^>]*>/i,()=>styleTag);
 else if(css)html=html.replace(/<\/head>/i,()=>styleTag+'\n</head>');
 const scriptTag=(forDownload?'':consoleHook())+'<script>\n'+js.replace(/<\/script/gi,'<\\/script')+'\n<\/script>';
-if(/<script[^>]*src=["'][^"']*script\.js["'][^>]*>\s*<\/script>/i.test(html))html=html.replace(/<script[^>]*src=["'][^"']*script\.js["'][^>]*>\s*<\/script>/i,()=>scriptTag);
-else if(js||!forDownload)html=html.replace(/<\/body>/i,()=>scriptTag+'\n</body>');
+html=html.replace(/<script[^>]*src=["'][^"']*script\.js["'][^>]*>\s*<\/script>/i,'');
+if(js||!forDownload){if(/<\/body>/i.test(html))html=html.replace(/<\/body>/i,()=>scriptTag+'\n</body>');else html+=scriptTag;}
 return html;
 }
 function siteConsoleLine(type,text){
