@@ -18,8 +18,8 @@
     document.documentElement.dataset.theme=settings.theme;
     document.documentElement.dataset.terminalTheme=settings.terminalTheme;
     const ed=document.getElementById('editor'),hl=document.getElementById('highlight');
-    [ed,hl].forEach(el=>{if(el){el.style.fontSize=settings.fontSize+'px';el.style.tabSize=settings.tabSize;el.style.whiteSpace=settings.wordWrap?'pre-wrap':'pre';}});
-    const mm=document.getElementById('minimap');if(mm)mm.style.display=settings.minimap?'block':'none';
+    [ed,hl].forEach(el=>{if(el){el.style.fontSize=settings.fontSize+'px';el.style.tabSize=settings.tabSize;el.style.whiteSpace=settings.wordWrap?'pre-wrap':'pre';el.style.overflowWrap=settings.wordWrap?'anywhere':'normal';}});
+    document.body.classList.toggle('showMinimap',settings.minimap);
     const gutter=document.getElementById('gutter');if(gutter)gutter.style.display=settings.lineNumbers?'block':'none';
   };
   const sync=()=>{setTheme.value=settings.theme;setTerminalTheme.value=settings.terminalTheme;setFont.value=settings.fontSize;setTab.value=settings.tabSize;setWrap.checked=settings.wordWrap;setMinimap.checked=settings.minimap;setLines.checked=settings.lineNumbers;};
