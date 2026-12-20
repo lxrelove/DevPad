@@ -82,3 +82,9 @@ input[type=file]{display:none}
 .ws-tab{display:inline-flex;align-items:center;gap:6px;background:#21262d;color:#e6edf3;border:1px solid #30363d;border-bottom:0;border-radius:8px 8px 0 0;padding:7px 9px;margin-right:4px;cursor:pointer;white-space:nowrap}
 .ws-tab.active{background:#0d1117;color:#fff;border-color:#58a6ff}
 .ws-tab .x{opacity:.75;padding:0 2px}.ws-tab small{color:#8b949e}
+body{background:var(--devpad-bg,#0d1117);color:var(--devpad-text,#e6edf3)}
+header,aside,.preview{background:var(--devpad-panel,#161b22)}
+button{background:var(--devpad-accent,#238636)}
+#themeSelect{background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:7px}
+#minimap{width:90px;flex:0 0 90px;height:100%;border-left:1px solid #30363d;cursor:pointer}
+@media(max-width:700px){#minimap{display:none}}
