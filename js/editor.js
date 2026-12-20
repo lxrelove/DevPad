@@ -57,7 +57,7 @@
   bind('activityHelp',()=>document.getElementById('helpBtn')?.click());
 })();
 
-document.body.classList.add('hidePreview');
+document.body.classList.add('hidePreview','hideSide');
 
 (() => {
   const input=document.getElementById('terminalInput'), out=document.getElementById('output');
