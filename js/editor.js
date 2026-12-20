@@ -1,13 +1,13 @@
-/* DevPad v0.7 alpha — editor serio: temi, minimappa, scorciatoie. */
+/* DevPad v0.7.1 alpha — editor serio: temi, minimappa, scorciatoie. */
 (() => {
   const themes = {
-    scuro: { bg:'#0d1117', panel:'#161b22', text:'#e6edf3', accent:'#238636' },
-    mezzanotte: { bg:'#070b1d', panel:'#101736', text:'#e8ecff', accent:'#7c3aed' },
-    foresta: { bg:'#071711', panel:'#10251b', text:'#e6fff2', accent:'#16a34a' },
-    chiaro: { bg:'#f6f8fa', panel:'#ffffff', text:'#1f2328', accent:'#0969da' }
+    dark: { bg:'#0d1117', panel:'#161b22', text:'#e6edf3', accent:'#238636' },
+    midnight: { bg:'#070b1d', panel:'#101736', text:'#e8ecff', accent:'#7c3aed' },
+    forest: { bg:'#071711', panel:'#10251b', text:'#e6fff2', accent:'#16a34a' },
+    light: { bg:'#f6f8fa', panel:'#ffffff', text:'#1f2328', accent:'#0969da' }
   };
   const applyTheme = name => {
-    const t = themes[name] || themes.scuro;
+    const t = themes[name] || themes.dark;
     document.documentElement.style.setProperty('--devpad-bg', t.bg);
     document.documentElement.style.setProperty('--devpad-panel', t.panel);
     document.documentElement.style.setProperty('--devpad-text', t.text);
@@ -18,16 +18,16 @@
   const header = document.querySelector('header');
   if (header && !document.getElementById('themeSelect')) {
     const sel = document.createElement('select');
-    sel.id = 'themeSelect'; sel.className = 'secondary'; sel.setAttribute('aria-label', 'Tema editor');
-    sel.innerHTML = Object.keys(themes).map(n => '<option value="' + n + '">Tema ' + n + '</option>').join('');
-    sel.value = localStorage.getItem('devpad.theme') || 'scuro';
+    sel.id = 'themeSelect'; sel.className = 'secondary'; sel.setAttribute('aria-label', 'Editor theme');
+    sel.innerHTML = Object.keys(themes).map(n => '<option value="' + n + '">Theme ' + n + '</option>').join('');
+    sel.value = localStorage.getItem('devpad.theme') || 'dark';
     sel.onchange = () => applyTheme(sel.value);
     header.appendChild(sel); applyTheme(sel.value);
   }
   const wrap = document.getElementById('editorWrap'), editor = document.getElementById('editor');
   if (wrap && editor && !document.getElementById('minimap')) {
     const map = document.createElement('canvas'); map.id = 'minimap'; map.width = 90; map.height = 600;
-    map.title = 'Minimappa — tocca per saltare nel file'; wrap.appendChild(map);
+    map.title = 'Minimap — tap to jump in file'; wrap.appendChild(map);
     const draw = () => {
       const ctx = map.getContext('2d'); ctx.clearRect(0,0,map.width,map.height);
       ctx.fillStyle = getComputedStyle(document.body).backgroundColor; ctx.fillRect(0,0,map.width,map.height);

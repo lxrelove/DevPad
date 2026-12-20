@@ -1,4 +1,4 @@
-/* DevPad v0.7 alpha — fondamenta workspace.
+/* DevPad v0.7.1 alpha — fondamenta workspace.
    Layer sopra l'app esistente: editor, Python/JES e anteprima restano quelli di v0.3.
    Formato .devpad v2 (progetto o workspace); import compatibile con v1 e v3. */
 (() => {
@@ -34,18 +34,18 @@ function normProject(p, fallback) {
   let open = (Array.isArray(p.open) ? p.open : files.map(f => f.id)).filter(id => files.some(f => f.id === id));
   let activeFileId = files.some(f => f.id === p.activeFileId) ? p.activeFileId : (open[0] || null);
   if (activeFileId && !open.includes(activeFileId)) open.push(activeFileId);
-  return { id: p.id || uid(), name: String(p.name || fallback || 'Progetto'), files, folders, open, activeFileId };
+  return { id: p.id || uid(), name: String(p.name || fallback || 'Project'), files, folders, open, activeFileId };
 }
 function template(kind, name) {
   if (kind === 'python') return normProject({ name, files: [
     { path: 'main.py', content: "# " + name + "\nprint('Ciao da DevPad!')\n" },
     { path: 'esercizi/immagini.py', content: "# Esercizi JES: apri un esempio dalla barra laterale.\n" }
   ]});
-  if (kind === 'vuoto') return normProject({ name, files: [], open: [], activeFileId: null });
+  if (kind === 'empty') return normProject({ name, files: [], open: [], activeFileId: null });
   return normProject({ name, files: [
-    { path: 'index.html', content: '<!doctype html>\n<html lang="it">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + name + '</title>\n<link rel="stylesheet" href="css/style.css">\n</head>\n<body>\n<h1>' + name + '</h1>\n<p>Modifica index.html, css/style.css e js/app.js.</p>\n<button id="btn">Tocca</button>\n<script src="js/app.js" defer><\/script>\n</body>\n</html>\n' },
+    { path: 'index.html', content: '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + name + '</title>\n<link rel="stylesheet" href="css/style.css">\n</head>\n<body>\n<h1>' + name + '</h1>\n<p>Edit index.html, css/style.css and js/app.js.</p>\n<button id="btn">Tap</button>\n<script src="js/app.js" defer><\/script>\n</body>\n</html>\n' },
     { path: 'css/style.css', content: 'body{font-family:system-ui,sans-serif;margin:40px;background:#0d1117;color:#e6edf3}button{padding:10px 16px;border-radius:10px;border:0;background:#238636;color:#fff}\n' },
-    { path: 'js/app.js', content: "document.getElementById('btn').onclick = () => alert('Funziona!');\nconsole.log('Sito live pronto');\n" }
+    { path: 'js/app.js', content: "document.getElementById('btn').onclick = () => alert('It works!');\nconsole.log('Live site ready');\n" }
   ]});
 }
 function syncGlobal() { const p = proj(); p.files.forEach(f => f.name = f.path); files = p.files; activeId = p.activeFileId; }
@@ -53,19 +53,19 @@ function saveWS() {
   try {
     localStorage.setItem(WS_KEY, JSON.stringify({ app: 'DevPad', version: 2, kind: 'workspace', activeProjectId: ws.activeProjectId, projects: ws.projects }));
     localStorage.setItem('devpad.files.v3', JSON.stringify(proj().files.map(f => ({ name: f.path, content: f.content }))));
-    const s = q('saveState'); if (s) s.textContent = 'Salvato ✓';
-  } catch (e) { toast('Salvataggio non riuscito: spazio esaurito'); }
+    const s = q('saveState'); if (s) s.textContent = 'Saved ✓';
+  } catch (e) { toast('Save failed: storage full'); }
 }
 function loadWS() {
   try {
     const d = JSON.parse(localStorage.getItem(WS_KEY) || 'null');
     if (d && Array.isArray(d.projects) && d.projects.length) {
-      ws = { activeProjectId: d.activeProjectId, projects: d.projects.map((p, i) => normProject(p, 'Progetto ' + (i + 1))) };
+      ws = { activeProjectId: d.activeProjectId, projects: d.projects.map((p, i) => normProject(p, 'Project ' + (i + 1))) };
       if (!ws.projects.some(p => p.id === ws.activeProjectId)) ws.activeProjectId = ws.projects[0].id;
       return;
     }
   } catch (e) {}
-  const first = normProject({ name: 'Il mio progetto', files: files.map(f => ({ id: f.id, path: f.name, content: f.content })), activeFileId: activeId });
+  const first = normProject({ name: 'My project', files: files.map(f => ({ id: f.id, path: f.name, content: f.content })), activeFileId: activeId });
   ws = { activeProjectId: first.id, projects: [first] };
 }
 function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
@@ -88,7 +88,7 @@ function treeHTML() {
       h += '<button class="ws-item' + (f.id === proj().activeFileId ? ' active' : '') + '" data-file="' + f.id + '" title="' + escapeHtml(f.path) + '" style="padding-left:' + (22 + depth * 14) + 'px">' + (f.path.endsWith('.py') ? '🐍' : f.path.endsWith('.html') ? '🌐' : f.path.endsWith('.css') ? '🎨' : f.path.endsWith('.js') ? '⚡' : '📄') + ' ' + escapeHtml(base(f.path)) + '</button>';
     return h;
   };
-  return render(root, '', 0) || '<div style="color:#8b949e;padding:6px">Nessun file. Crea il primo file.</div>';
+  return render(root, '', 0) || '<div style="color:#8b949e;padding:6px">No files. Create the first file.</div>';
 }
 function renderCrumb() {
   let el = q('wsCrumb');
@@ -101,18 +101,18 @@ function renderCrumb() {
     if (i < parts.length - 1) h += '<button data-crumb="' + escapeHtml(parts.slice(0, i + 1).join('/')) + '">📁 ' + escapeHtml(part) + '</button>';
     else h += '<span style="color:#e6edf3">' + escapeHtml(part) + '</span>';
   });
-  if (!f) h += '<span>› nessuna scheda aperta</span>';
+  if (!f) h += '<span>› none scheda aperta</span>';
   el.innerHTML = h;
 }
 function renderWorkspace() {
   let panel = q('wsPanel');
   if (!panel) { panel = document.createElement('section'); panel.id = 'wsPanel'; panel.className = 'ws-panel'; const side = q('sidebar'); if (side) side.insertBefore(panel, side.firstChild); }
   panel.innerHTML = '<h3>Workspace</h3>' +
-    '<select id="wsProject" aria-label="Progetto attivo">' + ws.projects.map(p => '<option value="' + p.id + '"' + (p.id === ws.activeProjectId ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>').join('') + '</select>' +
-    '<div class="ws-row"><button data-ws="new">＋ Progetto</button><button data-ws="rename" class="secondary">Rinomina</button><button data-ws="duplicate" class="secondary">Duplica</button><button data-ws="delete" class="secondary">Elimina</button></div>' +
-    '<div class="ws-row"><button data-ws="newfile">＋ File</button><button data-ws="newfolder" class="secondary">＋ Cartella</button></div>' +
-    '<div class="ws-row"><button data-ws="zipout" class="secondary">Esporta ZIP</button><button data-ws="import" class="secondary">Importa ZIP/.devpad</button><button data-ws="wsout" class="secondary">Salva workspace</button></div>' +
-    '<div style="color:#8b949e;font-size:12px">v0.7 alpha · progetti e cartelle restano su questo dispositivo.</div>';
+    '<select id="wsProject" aria-label="Active project">' + ws.projects.map(p => '<option value="' + p.id + '"' + (p.id === ws.activeProjectId ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>').join('') + '</select>' +
+    '<div class="ws-row"><button data-ws="new">＋ Project</button><button data-ws="rename" class="secondary">Rename</button><button data-ws="duplicate" class="secondary">Duplicate</button><button data-ws="delete" class="secondary">Delete</button></div>' +
+    '<div class="ws-row"><button data-ws="newfile">＋ File</button><button data-ws="newfolder" class="secondary">＋ Folder</button></div>' +
+    '<div class="ws-row"><button data-ws="zipout" class="secondary">Export ZIP</button><button data-ws="import" class="secondary">Import ZIP/.devpad</button><button data-ws="wsout" class="secondary">Save workspace</button></div>' +
+    '<div style="color:#8b949e;font-size:12px">v0.7.1 alpha · projects and folders stay on this device.</div>';
   q('wsProject').onchange = e => activateProject(e.target.value);
   panel.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => wsAction(b.dataset.ws));
 }
@@ -122,8 +122,8 @@ renderChrome = function () {
   const p = proj();
   const tabs = q('tabs');
   if (tabs) tabs.innerHTML = p.open.map(id => fileById(id)).filter(Boolean).map(f =>
-    '<span class="ws-tab' + (f.id === p.activeFileId ? ' active' : '') + '" data-tab="' + f.id + '" title="' + escapeHtml(f.path) + '">' + escapeHtml(base(f.path)) + (dirOf(f.path) ? ' <small>' + escapeHtml(dirOf(f.path)) + '</small>' : '') + '<span class="x" data-close="' + f.id + '" title="Chiudi scheda (il file resta)">×</span></span>').join('') +
-    '<button class="secondary small" data-newtab="1" title="Nuovo file">＋</button>';
+    '<span class="ws-tab' + (f.id === p.activeFileId ? ' active' : '') + '" data-tab="' + f.id + '" title="' + escapeHtml(f.path) + '">' + escapeHtml(base(f.path)) + (dirOf(f.path) ? ' <small>' + escapeHtml(dirOf(f.path)) + '</small>' : '') + '<span class="x" data-close="' + f.id + '" title="Close tab (file remains)">×</span></span>').join('') +
+    '<button class="secondary small" data-newtab="1" title="New file">＋</button>';
   const list = q('openFiles'); if (list) { list.className = 'ws-tree'; list.innerHTML = treeHTML(); }
   const empty = q('empty');
   if (empty && !fileById(p.activeFileId)) { empty.style.display = 'flex'; }
@@ -151,7 +151,7 @@ function activateProject(id) {
   syncGlobal(); renderWorkspace();
   if (p.activeFileId) origSwitch(p.activeFileId); else { editor.value = ''; }
   renderChrome(); saveWS();
-  log('Progetto attivo: ' + p.name);
+  log('Active project: ' + p.name);
 }
 
 /* ---------- File e cartelle ---------- */
@@ -168,7 +168,7 @@ addFile = function (name, content, switchIt) {
 };
 newFile = async function () {
   const start = currentFolder ? currentFolder + '/nuovo.txt' : 'nuovo.txt';
-  const name = await showDialog({ title: 'Nuovo file', label: 'Percorso (usa / per le cartelle)', value: start, hint: 'Esempi: index.html, css/style.css, esercizi/main.py', okText: 'Crea' });
+  const name = await showDialog({ title: 'New file', label: 'Percorso (usa / per le cartelle)', value: start, hint: 'Esempi: index.html, css/style.css, esercizi/main.py', okText: 'Crea' });
   if (!name) return;
   const path = cleanPath(name);
   if (!path || !base(path).includes('.')) { toast('Nome non valido: aggiungi un’estensione, es. .html .css .js .py'); return; }
@@ -179,11 +179,11 @@ async function newFolder() {
   const name = await showDialog({ title: 'Nuova cartella', label: 'Percorso cartella', value: currentFolder ? currentFolder + '/nuova-cartella' : 'nuova-cartella', hint: 'Esempio: css oppure esercizi/immagini', okText: 'Crea' });
   const path = cleanPath(name || ''); if (!path) return;
   if (!proj().folders.includes(path)) proj().folders.push(path);
-  currentFolder = path; collapsed.delete(path); renderChrome(); saveWS(); toast('Cartella creata: ' + path);
+  currentFolder = path; collapsed.delete(path); renderChrome(); saveWS(); toast('Folder created: ' + path);
 }
 renameFile = async function () {
   const f = fileById(proj().activeFileId); if (!f) return;
-  const name = await showDialog({ title: 'Rinomina / sposta file', label: 'Nuovo percorso', value: f.path, hint: 'Cambia cartella scrivendo il percorso, es. css/style.css', okText: 'Sposta' });
+  const name = await showDialog({ title: 'Rename / move file', label: 'New path', value: f.path, hint: 'Change folder by editing the path, e.g. css/style.css', okText: 'Move' });
   const path = cleanPath(name || ''); if (!path || path === f.path) return;
   if (fileByPath(path)) { toast('Esiste già: ' + path); return; }
   f.path = f.name = path;
@@ -194,12 +194,12 @@ renameFile = async function () {
 };
 deleteActive = async function () {
   const f = fileById(proj().activeFileId); if (!f) return;
-  const ok = await showDialog({ title: 'Eliminare il file?', label: 'Scrivi ELIMINA per confermare', value: '', hint: f.path + ' verrà eliminato dal progetto.', okText: 'Elimina', danger: true });
-  if (ok !== 'ELIMINA') return;
+  const ok = await showDialog({ title: 'Deletere il file?', label: 'Type DELETE to confirm', value: '', hint: f.path + ' verrà eliminato dal progetto.', okText: 'Delete', danger: true });
+  if (ok !== 'DELETE') return;
   const p = proj(); p.files = p.files.filter(x => x.id !== f.id); p.open = p.open.filter(x => x !== f.id);
   p.activeFileId = p.open[p.open.length - 1] || null; activeId = p.activeFileId; syncGlobal();
   if (p.activeFileId) origSwitch(p.activeFileId); else editor.value = '';
-  renderChrome(); saveWS(); toast('Eliminato ' + f.path);
+  renderChrome(); saveWS(); toast('Deleteto ' + f.path);
 };
 duplicateActive = function () {
   const f = fileById(proj().activeFileId); if (!f) return;
@@ -223,16 +223,16 @@ async function wsAction(act) {
   if (act === 'zipout') return exportZip();
   if (act === 'wsout') return exportDevpad(true);
   if (act === 'new') {
-    const name = await showDialog({ title: 'Nuovo progetto', label: 'Nome progetto', value: 'Nuovo progetto', okText: 'Continua' });
+    const name = await showDialog({ title: 'New project', label: 'Project name', value: 'New project', okText: 'Continue' });
     if (!name) return;
-    const kind = await showDialog({ title: 'Template', label: 'Scrivi: sito, python oppure vuoto', value: 'sito', hint: 'sito = index.html + css/ + js/ · python = main.py · vuoto = nessun file', okText: 'Crea progetto' });
+    const kind = await showDialog({ title: 'Template', label: 'Type: website, python or empty', value: 'website', hint: 'website = index.html + css/ + js/ · python = main.py · empty = no files', okText: 'Create project' });
     if (kind === null) return;
     const k = String(kind).trim().toLowerCase();
-    const np = template(['sito', 'python', 'vuoto'].includes(k) ? k : 'sito', name.trim() || 'Nuovo progetto');
-    ws.projects.push(np); activateProject(np.id); toast('Progetto creato: ' + np.name); return;
+    const np = template(['website', 'python', 'empty'].includes(k) ? k : 'website', name.trim() || 'New project');
+    ws.projects.push(np); activateProject(np.id); toast('Project creato: ' + np.name); return;
   }
   if (act === 'rename') {
-    const name = await showDialog({ title: 'Rinomina progetto', label: 'Nome progetto', value: p.name, okText: 'Rinomina' });
+    const name = await showDialog({ title: 'Rename progetto', label: 'Project name', value: p.name, okText: 'Rename' });
     if (name && name.trim()) { p.name = name.trim(); renderWorkspace(); renderChrome(); saveWS(); } return;
   }
   if (act === 'duplicate') {
@@ -243,14 +243,14 @@ async function wsAction(act) {
     copy.files.forEach((f, i) => { const old = p.files[i] && p.files[i].id; f.id = uid(); if (old) idMap[old] = f.id; });
     copy.open = p.open.map(id => idMap[id]).filter(Boolean);
     copy.activeFileId = idMap[p.activeFileId] || copy.open[0] || null;
-    ws.projects.push(copy); activateProject(copy.id); toast('Progetto duplicato'); return;
+    ws.projects.push(copy); activateProject(copy.id); toast('Project duplicato'); return;
   }
   if (act === 'delete') {
     if (ws.projects.length < 2) { toast('Serve almeno un progetto nel workspace'); return; }
-    const ok = await showDialog({ title: 'Eliminare il progetto?', label: 'Scrivi ELIMINA per confermare', value: '', hint: p.name + ' e tutti i suoi file verranno eliminati da questo dispositivo.', okText: 'Elimina', danger: true });
-    if (ok !== 'ELIMINA') return;
+    const ok = await showDialog({ title: 'Delete project?', label: 'Type DELETE to confirm', value: '', hint: p.name + ' and all its files will be deleted from this device.', okText: 'Delete', danger: true });
+    if (ok !== 'DELETE') return;
     ws.projects = ws.projects.filter(x => x.id !== p.id);
-    activateProject(ws.projects[0].id); toast('Progetto eliminato');
+    activateProject(ws.projects[0].id); toast('Project eliminato');
   }
 }
 function exportDevpad(wholeWorkspace) {
@@ -259,7 +259,7 @@ function exportDevpad(wholeWorkspace) {
     ? { app: 'DevPad', version: 2, kind: 'workspace', activeProjectId: ws.activeProjectId, projects: ws.projects }
     : { app: 'DevPad', version: 2, kind: 'project', project: proj() };
   download(safeName(wholeWorkspace ? 'devpad-workspace' : proj().name) + '.devpad', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-  toast(wholeWorkspace ? 'Workspace .devpad v2 salvato' : 'Progetto .devpad v2 salvato');
+  toast(wholeWorkspace ? 'Workspace .devpad v2 saved' : 'Project .devpad v2 saved');
 }
 saveProject = function () { exportDevpad(false); };
 
@@ -339,7 +339,7 @@ async function importZip(file) {
     } else content = dec.decode(data);
     importedFiles.push({ path, content });
   }
-  if (!importedFiles.length) throw new Error('Nessun file nello ZIP');
+  if (!importedFiles.length) throw new Error('No files in ZIP');
   const np = normProject({ name: file.name.replace(/\.zip$/i, ''), files: importedFiles, folders });
   ws.projects.push(np); activateProject(np.id);
   toast('ZIP importato come progetto: ' + np.name);
@@ -348,7 +348,7 @@ async function importDevpad(file) {
   const data = JSON.parse(await file.text());
   const list = Array.isArray(data.projects) ? data.projects : data.project ? [data.project] : Array.isArray(data.files) ? [{ name: data.name || file.name.replace(/\.devpad$/i, ''), files: data.files }] : null;
   if (!list) throw new Error('File .devpad non riconosciuto');
-  const added = list.map((p, i) => { const np = normProject(p, 'Progetto importato ' + (i + 1)); np.id = uid(); np.files.forEach(f => f.id = uid()); np.open = np.files.slice(0, 1).map(f => f.id); np.activeFileId = np.open[0] || null; ws.projects.push(np); return np; });
+  const added = list.map((p, i) => { const np = normProject(p, 'Imported project ' + (i + 1)); np.id = uid(); np.files.forEach(f => f.id = uid()); np.open = np.files.slice(0, 1).map(f => f.id); np.activeFileId = np.open[0] || null; ws.projects.push(np); return np; });
   activateProject(added[0].id);
   toast('Importato .devpad v' + (data.version || 1) + ': ' + added.map(p => p.name).join(', '));
 }
@@ -383,7 +383,7 @@ buildSite = function () {
   const p = proj();
   const active = fileById(p.activeFileId);
   const entry = fileByPath(siteEntry) || (active && active.path.endsWith('.html') ? active : null) || fileByPath('index.html') || p.files.find(f => f.path.endsWith('.html'));
-  if (!entry) return '<!doctype html><html lang="it"><body style="font-family:system-ui;padding:32px"><h1>Nessuna pagina HTML</h1><p>Crea index.html oppure apri un file .html.</p></body></html>';
+  if (!entry) return '<!doctype html><html lang="en"><body style="font-family:system-ui;padding:32px"><h1>No HTML page</h1><p>Create index.html or open an .html file.</p></body></html>';
   let html = entry.content, usedCss = false, usedJs = false;
   html = html.replace(/<link\b[^>]*>/gi, tag => {
     const href = (tag.match(/href\s*=\s*["']([^"']+)["']/i) || [])[1];
@@ -427,7 +427,7 @@ window.addEventListener('message', e => {
 
 /* ---------- Avvio v0.4 ---------- */
 loadWS(); syncGlobal();
-const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v0.7 alpha · workspace';
+const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v0.7.1 alpha · workspace';
 document.querySelectorAll('aside h3').forEach(h => { if (/file aperti/i.test(h.textContent)) h.textContent = 'Explorer'; });
 renderWorkspace();
 const input = q('openFile');
@@ -463,5 +463,5 @@ const p0 = proj();
 currentFolder = p0.activeFileId && fileById(p0.activeFileId) ? dirOf(fileById(p0.activeFileId).path) : '';
 if (p0.activeFileId) origSwitch(p0.activeFileId); else editor.value = '';
 renderChrome(); saveWS();
-log('DevPad v0.7 alpha — workspace con progetti, cartelle e ZIP pronto.');
+log('DevPad v0.7.1 alpha — workspace with projects, folders and ZIP ready.');
 })();

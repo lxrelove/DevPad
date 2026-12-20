@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,43 +16,43 @@
 <body>
 <header>
 <button class="secondary small" id="menuBtn" title="Mostra o nascondi Esplora">☰</button>
-<b>DevPad</b><span class="sub">alpha v0.7.0 · Python/JES e siti HTML/CSS/JS per iPad</span>
+<b>DevPad</b><span class="sub">alpha v0.7.1 · Python/JES and HTML/CSS/JS websites for iPad</span>
 <div style="flex:1"></div>
-<button class="secondary" id="newBtn">＋ Nuovo</button>
-<button class="secondary" id="openBtn">Apri…</button>
-<button class="secondary" id="savePyBtn" title="Ctrl/Cmd+S">Salva .py</button>
-<button class="secondary" id="saveProjectBtn" title="Ctrl/Cmd+Shift+S">Salva progetto</button>
-<button class="secondary" id="findBtn" title="Ctrl/Cmd+F">Cerca</button>
-<button class="secondary" id="helpBtn" title="Scorciatoie da tastiera">⌨</button>
+<button class="secondary" id="newBtn">＋ New</button>
+<button class="secondary" id="openBtn">Open…</button>
+<button class="secondary" id="savePyBtn" title="Ctrl/Cmd+S">Save .py</button>
+<button class="secondary" id="saveProjectBtn" title="Ctrl/Cmd+Shift+S">Save project</button>
+<button class="secondary" id="findBtn" title="Ctrl/Cmd+F">Find</button>
+<button class="secondary" id="helpBtn" title="Keyboard shortcuts">⌨</button>
 <button id="runBtn" title="Ctrl/Cmd+Invio">▶ Run</button>
 </header>
 <main>
 <aside id="sidebar">
 <h3>ESPLORA</h3>
-<button class="secondary" id="newBtn2" style="width:100%">＋ Nuovo file .py</button>
+<button class="secondary" id="newBtn2" style="width:100%">＋ New .py file</button>
 <h3>SITO WEB</h3>
-<button class="file" id="siteBtn"><span>🌐</span><span class="nm">Apri sito HTML/CSS/JS</span></button>
-<p class="hint">Tre tab collegati: <code>index.html</code>, <code>style.css</code>, <code>script.js</code>. Anteprima live su localhost simulato, aggiornata mentre scrivi. In HTML, <code>!</code> + Tab crea la pagina base.</p>
+<button class="file" id="siteBtn"><span>🌐</span><span class="nm">Open HTML/CSS/JS website</span></button>
+<p class="hint">Three linked tabs: <code>index.html</code>, <code>style.css</code>, <code>script.js</code>. Live preview on simulated localhost, updated while you type. In HTML, <code>!</code> + Tab creates the base page.</p>
 <h3>ESEMPI JES</h3>
 <div id="examples"></div>
 <h3>FILE APERTI</h3>
 <div id="openFiles"></div>
 <div class="file"><span>🖼️</span><span class="nm">foto (anteprima)</span></div>
 <p class="hint">Il <span class="dot">●</span> arancione vuol dire <b>modifiche non salvate</b>. Doppio clic su una scheda per rinominarla.</p>
-<p class="hint">Salva il singolo file con <b>Salva file</b>, oppure tutto il lavoro con <b>Salva progetto</b> (.devpad) e riaprilo con <b>Apri…</b>. Una bozza resta anche in questo browser.</p>
+<p class="hint">Save a single file with <b>Save file</b>, or all your work with <b>Save project</b> (.devpad) and reopen it with <b>Open…</b>. A draft also stays in this browser.</p>
 <button class="secondary small" id="resetBtn">Ripristina esempi</button>
 </aside>
 <section>
 <div id="tabs" role="tablist"></div>
 <div id="fileBar">
-<button class="secondary small" id="renameBtn">Rinomina</button>
-<button class="secondary small" id="duplicateBtn">Duplica</button>
-<button class="secondary small" id="closeBtn">Chiudi scheda</button>
+<button class="secondary small" id="renameBtn">Rename</button>
+<button class="secondary small" id="duplicateBtn">Duplicate</button>
+<button class="secondary small" id="closeBtn">Close tab</button>
 <span class="sp"></span>
 <span class="hint" id="fileHint"></span>
 </div>
 <div id="findBar">
-<input type="text" id="findInput" placeholder="Cerca nel file…" aria-label="Cerca">
+<input type="text" id="findInput" placeholder="Search in file…" aria-label="Find">
 <input type="text" id="replaceInput" placeholder="Sostituisci con…" aria-label="Sostituisci con">
 <button class="secondary small" id="findNextBtn">Trova successivo</button>
 <button class="secondary small" id="replaceBtn">Sostituisci</button>
@@ -64,19 +64,19 @@
 <div id="editorWrap">
 <div id="gutter"></div>
 <div id="editorBox"><pre id="highlight" aria-hidden="true"><code id="highlightCode"></code></pre><textarea id="editor" spellcheck="false" aria-label="Editor di codice"></textarea></div>
-<div id="empty"><div>Nessun file aperto.</div><button id="emptyNewBtn">＋ Nuovo file .py</button></div>
+<div id="empty"><div>No file open.</div><button id="emptyNewBtn">＋ New .py file</button></div>
 </div>
-<div id="output">Python pronto. Modifica e guarda l’anteprima live; per Python/JES premi Run.</div>
+<div id="output">Python ready. Edit and watch the live preview; press Run for Python/JES.</div>
 </section>
 <div class="preview" id="previewPanel">
 <div class="previewHead"><h3>ANTEPRIMA</h3><div class="seg" role="group" aria-label="Tipo di anteprima"><button id="modeSiteBtn" type="button">🌐 Sito</button><button id="modeImageBtn" type="button">🖼 Immagine</button></div></div>
 <div id="sitePreview">
 <div class="addr"><span class="liveDot" id="liveDot"></span><span>http://localhost:5500/index.html</span><span id="liveState">· live</span></div>
-<div class="siteTools"><button class="secondary small" id="liveBtn" type="button">⏸ Pausa</button><button class="secondary small" id="reloadSiteBtn" type="button">⟳ Ricarica</button><button class="secondary small" id="expandSiteBtn" type="button">⛶ Espandi</button><button class="secondary small" id="downloadSiteBtn" type="button">⬇ Scarica sito</button></div>
+<div class="siteTools"><button class="secondary small" id="liveBtn" type="button">⏸ Pause</button><button class="secondary small" id="reloadSiteBtn" type="button">⟳ Reload</button><button class="secondary small" id="expandSiteBtn" type="button">⛶ Expand</button><button class="secondary small" id="downloadSiteBtn" type="button">⬇ Download site</button></div>
 <div class="siteTools"><div class="seg" role="group" aria-label="Larghezza anteprima"><button type="button" class="widthBtn on" data-w="full">Intera</button><button type="button" class="widthBtn" data-w="768">Tablet 768</button><button type="button" class="widthBtn" data-w="390">Telefono 390</button></div></div>
-<div id="siteStage"><iframe id="siteFrame" title="Anteprima live del sito" sandbox="allow-scripts allow-modals"></iframe></div>
+<div id="siteStage"><iframe id="siteFrame" title="Live website preview" sandbox="allow-scripts allow-modals"></iframe></div>
 <div id="siteConsoleWrap"><div id="siteConsoleHead"><span>CONSOLE DEL SITO</span><button class="secondary small" id="clearSiteConsoleBtn" type="button">Pulisci</button></div><div id="siteConsole"></div></div>
-<p class="hint">Localhost è simulato nel browser: HTML, CSS e JS dei tre tab vengono uniti nell’anteprima. “Scarica sito” salva tutto in un unico file HTML.</p>
+<p class="hint">Localhost is simulated in the browser: HTML, CSS and JS from the three tabs are merged in the preview. “Download site” saves everything as one HTML file.</p>
 </div>
 <div id="imagePreview">
 <canvas id="canvas" width="640" height="420"></canvas>
@@ -85,37 +85,37 @@
 <button class="secondary" id="downloadBtn">Scarica risultato</button>
 <button class="secondary" id="demoBtn">Foto demo</button>
 </div>
-<p class="hint">Funzioni JES pronte: <code>pickAFile()</code>, <code>makePicture()</code>, <code>getPixels()</code>, <code>getPixel()</code>, <code>getWidth()</code>, <code>getHeight()</code>, <code>getRed()</code>, <code>getGreen()</code>, <code>getBlue()</code>, <code>setRed()</code>, <code>setGreen()</code>, <code>setBlue()</code>, <code>show()</code>.</p>
-<p class="hint">Run esegue la scheda attiva e riparte sempre dalla foto originale, così puoi riprovare senza ricaricarla. Le foto grandi vengono ridotte per restare veloci su iPad.</p>
+<p class="hint">Ready JES functions: <code>pickAFile()</code>, <code>makePicture()</code>, <code>getPixels()</code>, <code>getPixel()</code>, <code>getWidth()</code>, <code>getHeight()</code>, <code>getRed()</code>, <code>getGreen()</code>, <code>getBlue()</code>, <code>setRed()</code>, <code>setGreen()</code>, <code>setBlue()</code>, <code>show()</code>.</p>
+<p class="hint">Run executes the active tab and always starts from the original photo, so you can retry without reloading it. Large photos are resized to stay fast on iPad.</p>
 </div>
 </main>
 <footer id="statusBar">
 <span id="cursorPos">Riga 1, Colonna 1</span>
-<span id="saveState">✓ Salvato</span>
+<span id="saveState">✓ Saved</span>
 <span id="draftState" class="opt"></span>
 <span class="sp"></span>
 <span class="opt">Ctrl/Cmd+S salva file · Ctrl/Cmd+Invio Run · Ctrl/Cmd+F cerca</span>
 <span id="langState">Python / JES</span>
 </footer>
-<div id="dialog" role="dialog" aria-modal="true"><div class="card"><h2 id="dialogTitle"></h2><p id="dialogMessage"></p><input type="text" id="dialogInput"><div class="row" style="justify-content:flex-end;margin:0"><button class="secondary" id="dialogCancel">Annulla</button><button id="dialogOk">OK</button></div></div></div><div id="help" role="dialog" aria-label="Scorciatoie da tastiera">
+<div id="dialog" role="dialog" aria-modal="true"><div class="card"><h2 id="dialogTitle"></h2><p id="dialogMessage"></p><input type="text" id="dialogInput"><div class="row" style="justify-content:flex-end;margin:0"><button class="secondary" id="dialogCancel">Annulla</button><button id="dialogOk">OK</button></div></div></div><div id="help" role="dialog" aria-label="Keyboard shortcuts">
 <div class="card">
 <h2 style="margin-top:0">Scorciatoie</h2>
 <table>
-<tr><td>Ctrl/Cmd + S</td><td>Salva il file attivo (.py, .html, .css o .js)</td></tr>
-<tr><td>Ctrl/Cmd + Shift + S</td><td>Salva il progetto .devpad</td></tr>
-<tr><td>Ctrl/Cmd + O</td><td>Apri un file .py, .html, .css, .js o un progetto .devpad</td></tr>
-<tr><td>Alt + N</td><td>Nuovo file</td></tr>
-<tr><td>Alt + W</td><td>Chiudi la scheda attiva (con conferma se non salvata)</td></tr>
-<tr><td>Ctrl/Cmd + F</td><td>Cerca nel file</td></tr>
-<tr><td>Ctrl/Cmd + H</td><td>Cerca e sostituisci</td></tr>
+<tr><td>Ctrl/Cmd + S</td><td>Save active file (.py, .html, .css o .js)</td></tr>
+<tr><td>Ctrl/Cmd + Shift + S</td><td>Save .devpad project</td></tr>
+<tr><td>Ctrl/Cmd + O</td><td>Open a file .py, .html, .css, .js or a .devpad project</td></tr>
+<tr><td>Alt + N</td><td>New file</td></tr>
+<tr><td>Alt + W</td><td>Close active tab (confirm if unsaved)</td></tr>
+<tr><td>Ctrl/Cmd + F</td><td>Find in file</td></tr>
+<tr><td>Ctrl/Cmd + H</td><td>Find and replace</td></tr>
 <tr><td>Ctrl/Cmd + Invio</td><td>Run Python/JES, oppure ricarica l’anteprima del sito</td></tr>
 <tr><td>Tab / Shift+Tab</td><td>Indenta / riduci indentazione</td></tr>
 <tr><td>! + Tab</td><td>pagina HTML base con style.css e script.js collegati</td></tr>
 <tr><td>tag/snippet + Tab</td><td>espande tag HTML e snippet CSS, JS e Python (es. div, flex, log)</td></tr>
-<tr><td>Esc</td><td>Chiudi cerca o questa finestra</td></tr>
+<tr><td>Esc</td><td>Close find or this window</td></tr>
 </table>
 <p class="hint">Su iPad alcune combinazioni con Ctrl/Cmd possono essere intercettate dal browser: in quel caso usa i pulsanti in alto, fanno le stesse cose.</p>
-<button id="helpCloseBtn">Chiudi</button>
+<button id="helpCloseBtn">Close</button>
 </div>
 </div>
 <input id="openFile" type="file" accept=".devpad,.py,.html,.css,.js,.txt,application/json,text/plain,text/html,text/css,text/javascript">

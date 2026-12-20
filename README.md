@@ -1,32 +1,28 @@
 # DevPad
 
-Editor in stile VS Code per iPad: siti HTML/CSS/JS con anteprima live e Python/JES per le immagini, tutto nel browser, senza account e senza script esterni.
+**DevPad is a VS Code-style editor for iPad.** It runs in the browser, installs to the Home Screen, works offline after the first load, and keeps projects on the device.
 
-**▶ [Apri la demo](https://lxrelove.github.io/DevPad/)** · [Roadmap](https://github.com/users/lxrelove/projects/1) · [Release](https://github.com/lxrelove/DevPad/releases)
+[Open the live demo](https://lxrelove.github.io/DevPad/) · [Roadmap](https://github.com/users/lxrelove/projects/1) · [Releases](https://github.com/lxrelove/DevPad/releases)
 
-![Anteprima di DevPad: editor con tab e anteprima live](docs/preview.svg)
+![DevPad interface](docs/preview.svg)
 
-## Che cos'è
+## What it is
 
-DevPad è una sola pagina web (`index.html`) con due modi di lavoro:
+- **Workspace:** multiple projects, folders, Explorer, tabs, ZIP and `.devpad` import/export.
+- **Websites:** linked HTML, CSS and JavaScript tabs with simulated-localhost live preview.
+- **Python/JES:** image exercises in the browser with original/result preview.
+- **Editor:** themes, minimap, find and replace, keyboard shortcuts, autosave and session restore.
 
-- **Siti**: scrivi HTML, CSS e JavaScript e vedi subito il risultato in una finta barra `localhost`, come in un editor vero.
-- **Python/JES**: esercizi sulle immagini in stile JES (`makePicture`, `getPixels`, `show`, `pickAFile`…), con immagine di partenza, prima/dopo e console.
+## How it works
 
-## Come funziona
+Open the demo, create or import a project, edit files in tabs, and watch the website or image preview update. Save a single file, export a ZIP, or export the whole workspace as `.devpad`. On iPad, use Safari → Share → Add to Home Screen for an app-like offline experience.
 
-- **Workspace**: più progetti sullo stesso dispositivo. Ogni progetto si crea da template **sito**, **Python** o **vuoto** e si può rinominare, duplicare ed eliminare.
-- **Explorer**: cartelle e percorsi veri (es. `css/style.css`, `js/app.js`), breadcrumb del file aperto e tab separate dai file: chiudere una tab non elimina il file. Per spostare un file, rinominalo scrivendo il nuovo percorso.
-- **Sito live**: l'anteprima segue i collegamenti relativi nelle cartelle (`css/…`, `js/…`, `../…`) e i link tra pagine HTML del progetto.
-- **Salvataggio**: tutto resta nel browser (localStorage), senza server. Esporta/importa **ZIP** con le cartelle, oppure file **`.devpad` v2** di progetto o dell'intero workspace; l'import accetta anche i vecchi `.devpad` v1/v3.
-- Su iPad: **Condividi → Aggiungi alla schermata Home** per aprirla a tutto schermo, come una app.
+## Structure
 
-
-## Struttura
-
-- `index.html` — interfaccia
-- `css/app.css` — stile
-- `js/core.js` — editor, Python/JES e anteprima sito
-- `js/workspace.js` — progetti, cartelle ed Explorer
-- `js/zip.js` — import/export ZIP e `.devpad`
-- `js/boot.js` — avvio e compatibilità
+- `index.html` — interface
+- `css/app.css` — styles and themes
+- `js/core.js` — editor, Python/JES and website preview
+- `js/workspace.js` — projects, folders and Explorer
+- `js/zip.js` — ZIP and `.devpad` import/export
+- `js/boot.js` — startup and offline registration
+- `js/editor.js` — themes, minimap and shortcuts

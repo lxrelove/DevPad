@@ -9,7 +9,7 @@ const EXAMPLES=[
 ];
 const SITE_FILES=[
 {name:'index.html',content:`<!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -65,7 +65,7 @@ pulsante.addEventListener("click", function () {
   console.log("Saluto numero " + saluti);
 });
 
-console.log("Sito DevPad pronto");
+console.log("DevPad site ready");
 `}
 ];
 let uid=1,files=[],activeId=null,lastSavedAt=null,draftAt=null;
@@ -117,14 +117,14 @@ function renderChrome(){
     const tab=document.createElement('div');
     tab.className='tab'+(f.id===activeId?' active':'');tab.setAttribute('role','tab');tab.title=f.name+(isDirty(f)?' — modifiche non salvate':'');
     const label=document.createElement('span');label.textContent=iconFor(f.name)+' '+f.name;tab.appendChild(label);
-    if(isDirty(f)){const d=document.createElement('span');d.className='dot';d.textContent='●';d.title='Non salvato';tab.appendChild(d);}
-    const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Chiudi '+f.name;
+    if(isDirty(f)){const d=document.createElement('span');d.className='dot';d.textContent='●';d.title='Unsaved';tab.appendChild(d);}
+    const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Close '+f.name;
     x.onclick=e=>{e.stopPropagation();closeFile(f.id);};tab.appendChild(x);
     tab.onclick=()=>switchTo(f.id);
     tab.ondblclick=()=>{switchTo(f.id);renameFile();};
     tabs.appendChild(tab);
   });
-  const plus=document.createElement('button');plus.className='secondary small';plus.id='newTabBtn';plus.textContent='＋';plus.title='Nuovo file (Alt+N)';plus.onclick=newFile;tabs.appendChild(plus);
+  const plus=document.createElement('button');plus.className='secondary small';plus.id='newTabBtn';plus.textContent='＋';plus.title='New file (Alt+N)';plus.onclick=newFile;tabs.appendChild(plus);
   const list=$('openFiles');list.innerHTML='';
   files.forEach(f=>{
     const b=document.createElement('button');b.className='file'+(f.id===activeId?' active':'');
@@ -139,8 +139,8 @@ function renderChrome(){
   $('editorBox').style.display=has?'':'none';$('gutter').style.display=has?'':'none';$('empty').style.display=has?'none':'flex';
   $('fileHint').textContent=has?(f.name+' · '+f.content.split('\n').length+' righe'):'';
   document.title=(has&&isDirty(f)?'● ':'')+(has?f.name+' — ':'')+'DevPad';
-  $('savePyBtn').textContent=has&&isWeb(f)?'💾 Salva file':'💾 Salva .py';
-$('runBtn').textContent=has&&isWeb(f)?'▶ Anteprima':'▶ Run';
+  $('savePyBtn').textContent=has&&isWeb(f)?'💾 Save file':'💾 Save .py';
+$('runBtn').textContent=has&&isWeb(f)?'▶ Preview':'▶ Run';
 $('langState').textContent=has?langFor(f.name):'—';
 updateHighlight();
 updateStatus();updateGutter();updateFindCount();
@@ -159,9 +159,9 @@ function updateStatus(){
   const f=active(),lc=cursorLineCol();
   $('cursorPos').textContent='Riga '+lc.line+', Colonna '+lc.col;
   const ss=$('saveState');
-  if(!f){ss.textContent='Nessun file aperto';ss.className='';}
-  else if(isDirty(f)){ss.textContent='● Non salvato: '+f.name;ss.className='dirty';}
-  else{ss.textContent='✓ Salvato'+(lastSavedAt?' alle '+lastSavedAt:'')+': '+f.name;ss.className='';}
+  if(!f){ss.textContent='No file open';ss.className='';}
+  else if(isDirty(f)){ss.textContent='● Unsaved: '+f.name;ss.className='dirty';}
+  else{ss.textContent='✓ Saved'+(lastSavedAt?' at '+lastSavedAt:'')+': '+f.name;ss.className='';}
   $('draftState').textContent=draftAt?'Bozza nel browser: '+draftAt:'';
 }
 function switchTo(id){
@@ -176,21 +176,21 @@ function syncFromEditor(){
 }
 function newFile(){
   let n=1;while(files.some(f=>f.name==='senza-titolo-'+n+'.py'))n++;
-  const f=addFile('senza-titolo-'+n+'.py','# Nuovo file Python / JES\npic = makePicture(pickAFile())\n\n# Scrivi qui il tuo codice, poi premi Run.\n\nshow(pic)\n',false);
+  const f=addFile('senza-titolo-'+n+'.py','# New file Python / JES\npic = makePicture(pickAFile())\n\n# Scrivi qui il tuo codice, poi premi Run.\n\nshow(pic)\n',false);
   switchTo(f.id);autosave();renderChrome();editor.focus();
-  log('Nuovo file: '+f.name);
+  log('New file: '+f.name);
 }
 function newSite(){
 SITE_FILES.forEach(s=>{if(!files.some(f=>f.name.toLowerCase()===s.name))addFile(s.name,s.content,true);});
 siteSeeded=true;const idx=files.find(f=>f.name.toLowerCase()==='index.html');
 if(idx)switchTo(idx.id);autosave();renderChrome();editor.focus();
-log('Sito aperto: index.html, style.css e script.js sono collegati. Anteprima live su localhost simulato.');
+log('Website opened: index.html, style.css e script.js are linked. Live preview on simulated localhost.');
 }
 function openExample(i){
   const ex=EXAMPLES[i],existing=files.find(f=>f.name===ex.name);
   if(existing){switchTo(existing.id);return;}
   const f=addFile(ex.name,ex.content,true);switchTo(f.id);autosave();renderChrome();
-  log('Esempio aperto: '+f.name);
+  log('Example opened: '+f.name);
 }
 function cleanName(name){
   name=String(name||'').trim().replace(/[\\\/:*?"<>|]/g,'-');
@@ -200,27 +200,27 @@ function cleanName(name){
 }
 async function renameFile(){
   const f=active();if(!f)return;
-  const answer=await showDialog({title:'Rinomina file',message:'Nuovo nome del file:',input:f.name,ok:'Rinomina'});if(answer===null)return;
+  const answer=await showDialog({title:'Rename file',message:'New file name:',input:f.name,ok:'Rename'});if(answer===null)return;
   const name=cleanName(answer);
   if(!name){await showDialog({title:'Nome non valido',message:'Scrivi un nome per il file.',ok:'OK',cancel:false});return;}
   if(files.some(x=>x.id!==f.id&&x.name.toLowerCase()===name.toLowerCase())){await showDialog({title:'Nome gia usato',message:'Esiste gia un file chiamato '+name,ok:'OK',cancel:false});return;}
-  if(name!==f.name){f.name=name;f.dirtyFlag=true;autosave();renderChrome();setPreviewMode(isWeb(f)?'site':'image');log('File rinominato: '+name+' (non salvato)');}
+  if(name!==f.name){f.name=name;f.dirtyFlag=true;autosave();renderChrome();setPreviewMode(isWeb(f)?'site':'image');log('File renamed: '+name+' (unsaved)');}
 }
 function duplicateFile(){
   const f=active();if(!f)return;
   const dot=f.name.lastIndexOf('.'),base=dot>0?f.name.slice(0,dot):f.name,ext=dot>0?f.name.slice(dot):'.py';
   const copy=addFile(base+'-copia'+ext,f.content,false);
-  switchTo(copy.id);autosave();renderChrome();log('Duplicato creato: '+copy.name+' (non salvato)');
+  switchTo(copy.id);autosave();renderChrome();log('Duplicatete created: '+copy.name+' (unsaved)');
 }
 async function closeFile(id){
   const f=files.find(x=>x.id===id);if(!f)return;
-  if(isDirty(f)&&!(await showDialog({title:'Chiudi scheda',message:'"'+f.name+'" ha modifiche non salvate. Chiuderlo comunque?',ok:'Chiudi comunque'})))return;
+  if(isDirty(f)&&!(await showDialog({title:'Close tab',message:'"'+f.name+'" has unsaved changes. Close it anyway?',ok:'Close anyway'})))return;
   const idx=files.indexOf(f);files.splice(idx,1);
   if(activeId===id){
     const next=files[Math.min(idx,files.length-1)];
     if(next){switchTo(next.id);}else{activeId=null;editor.value='';renderChrome();}
   }else renderChrome();
-  autosave();renderChrome();log('Scheda chiusa: '+f.name);
+  autosave();renderChrome();log('Tab closed: '+f.name);
 }
 function download(name,content,type){
   const blob=content instanceof Blob?content:new Blob([content],{type:type||'text/plain;charset=utf-8'});
@@ -233,38 +233,38 @@ function savePy(){
   f.content=editor.value;
   download(f.name,f.content,({'html':'text/html','css':'text/css','js':'text/javascript','py':'text/x-python'}[extOf(f.name)]||'text/plain')+';charset=utf-8');
   f.savedContent=f.content;f.dirtyFlag=false;lastSavedAt=nowTime();
-  autosave();renderChrome();log('Salvato '+f.name+' alle '+lastSavedAt+'.');
+  autosave();renderChrome();log('Saved '+f.name+' at '+lastSavedAt+'.');
 }
 async function saveProject(){
   if(!files.length)return;
   const f=active();if(f)f.content=editor.value;
-  const answer=await showDialog({title:'Salva progetto',message:'Nome del progetto (.devpad):',input:'progetto-devpad',ok:'Salva progetto'});if(answer===null)return;
+  const answer=await showDialog({title:'Save project',message:'Project name (.devpad):',input:'progetto-devpad',ok:'Save project'});if(answer===null)return;
   const name=(cleanName(answer).replace(/\.py$/i,'')||'progetto-devpad')+'.devpad';
   const project={app:'DevPad',version:3,active:f?f.name:null,files:files.map(x=>({name:x.name,content:x.content}))};
   download(name,JSON.stringify(project,null,2),'application/json;charset=utf-8');
   files.forEach(x=>{x.savedContent=x.content;x.dirtyFlag=false;});
   lastSavedAt=nowTime();autosave();renderChrome();
-  log('Progetto salvato: '+name+' ('+files.length+' file). Riaprilo con Apri…');
+  log('Project saved: '+name+' ('+files.length+' file). Reopen it with Open…');
 }
 function openChosenFile(file){
   file.text().then(async text=>{
     let project=null;
     try{const parsed=JSON.parse(text);if(parsed&&parsed.app==='DevPad'&&Array.isArray(parsed.files))project=parsed;}catch(e){}
     if(project){
-      if(anyDirty()&&!(await showDialog({title:'Apri progetto',message:'Hai modifiche non salvate. Aprire il progetto e sostituire le schede attuali?',ok:'Apri comunque'})))return;
+      if(anyDirty()&&!(await showDialog({title:'Open project',message:'You have unsaved changes. Open the project and replace current tabs?',ok:'Open anyway'})))return;
       files=[];activeId=null;
       project.files.forEach(pf=>addFile(cleanName(pf.name)||'file.py',String(pf.content||''),true));
       if(!files.length)addFile('main.py','',true);
       siteSeeded=true;const a=files.find(x=>x.name===project.active);switchTo((a||files[0]).id);
       lastSavedAt=nowTime();autosave();renderChrome();
-      log('Progetto aperto: '+file.name+' ('+files.length+' file).');
+      log('Project opened: '+file.name+' ('+files.length+' file).');
     }else{
       const f=addFile(cleanName(file.name)||'file.py',text,true);
-      switchTo(f.id);autosave();renderChrome();log('File aperto: '+f.name);
+      switchTo(f.id);autosave();renderChrome();log('File opened: '+f.name);
     }
   }).catch(()=>{output.classList.add('error');output.textContent='Non riesco a leggere '+file.name;});
 }
-/* Cerca e sostituisci */
+/* Find and replace */
 function toggleFind(showReplace){
   $('findBar').classList.add('open');
   const sel=editor.value.slice(editor.selectionStart,editor.selectionEnd);
@@ -284,7 +284,7 @@ function findMatches(){
 function updateFindCount(){
   if(!$('findBar').classList.contains('open'))return;
   const q=$('findInput').value,n=findMatches().length;
-  $('findCount').textContent=q?(n?n+(n===1?' occorrenza':' occorrenze'):'Nessuna occorrenza'):'';
+  $('findCount').textContent=q?(n?n+(n===1?' match':' matches'):'Nessuna match'):'';
 }
 function findNext(){
   const q=$('findInput').value,matches=findMatches();
@@ -309,7 +309,7 @@ function replaceAll(){
   let text=editor.value;
   for(let i=matches.length-1;i>=0;i--)text=text.slice(0,matches[i])+$('replaceInput').value+text.slice(matches[i]+q.length);
   editor.value=text;syncFromEditor();
-  log('Sostituite '+matches.length+' occorrenze di "'+q+'".');updateFindCount();
+  log('Sostituite '+matches.length+' matches di "'+q+'".');updateFindCount();
 }
 /* Foto e anteprima */
 let sourceData=null,lastPic=null;
@@ -331,7 +331,7 @@ $('photo').onchange=e=>{
     const scale=Math.min(800/img.width,800/img.height,1);
     canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
     ctx.drawImage(img,0,0,canvas.width,canvas.height);rememberSource();
-    URL.revokeObjectURL(img.src);log('Foto caricata: '+file.name+' ('+canvas.width+'×'+canvas.height+'). Modifica e guarda l’anteprima live; per Python/JES premi Run.');
+    URL.revokeObjectURL(img.src);log('Photo loaded: '+file.name+' ('+canvas.width+'×'+canvas.height+'). Edit and watch the live preview; press Run for Python/JES.');
   };
   img.onerror=()=>{output.classList.add('error');output.textContent='Non riesco a caricare questa immagine.';};
   img.src=URL.createObjectURL(file);e.target.value='';
@@ -469,7 +469,7 @@ function execBlock(nodes,env){
 function run(){
   const f=active();if(!f)return;
   f.content=editor.value;
-  if(isWeb(f)){setPreviewMode('site',false);renderSitePreview(true);log('Anteprima aggiornata: '+f.name+' su localhost simulato ('+nowTime()+').');return;}
+  if(isWeb(f)){setPreviewMode('site',false);renderSitePreview(true);log('Preview updated: '+f.name+' on simulated localhost ('+nowTime()+').');return;}
 output.classList.remove('error');output.textContent='';
   lastPic=null;
   if(sourceData){canvas.width=sourceData.width;canvas.height=sourceData.height;ctx.putImageData(sourceData,0,0);}
@@ -612,7 +612,7 @@ $('resetBtn').onclick=async()=>{
   try{localStorage.removeItem('devpad-v3');localStorage.removeItem('devpad-v2');}catch(e){}
   loadExamples();switchTo(activeId);autosave();renderChrome();log('Esempi e sito ripristinati.');
 };
-/* Evidenziazione sintassi: nessuna libreria esterna */
+/* Evidenziazione sintassi: none libreria esterna */
 function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function tokSpan(cls,text){return '<span class="tok-'+cls+'">'+escapeHtml(text)+'</span>';}
 function highlightHtml(code){
@@ -661,7 +661,7 @@ function snippetFor(ext,word,before){
 if(ext==='html'){
 if(word==='!'){
 if(before.trim()!=='!')return null;
-return '<!DOCTYPE html>\n<html lang="it">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>|</title>\n<link rel="stylesheet" href="style.css">\n<script src="script.js" defer><\/script>\n</head>\n<body>\n\n</body>\n</html>';
+return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>|</title>\n<link rel="stylesheet" href="style.css">\n<script src="script.js" defer><\/script>\n</head>\n<body>\n\n</body>\n</html>';
 }
 const special={a:'<a href="|"></a>',img:'<img src="|" alt="">',input:'<input type="text" placeholder="|">',button:'<button type="button">|</button>',ul:'<ul>\n    <li>|</li>\n</ul>',ol:'<ol>\n    <li>|</li>\n</ol>',form:'<form>\n    |\n</form>',link:'<link rel="stylesheet" href="|">',script:'<script src="|"><\/script>',div:'<div class="|"></div>',section:'<section class="|"></section>',span:'<span class="|"></span>'};
 if(special[word])return special[word];
@@ -674,7 +674,7 @@ return null;
 const map={css:{flex:'display: flex;\n|',grid:'display: grid;\n|',center:'display: grid;\nplace-items: center;\n|',media:'@media (max-width: 700px) {\n    |\n}',hover:':hover {\n    |\n}'},js:{log:'console.log(|);',func:'function nome(|) {\n    \n}',arrow:'const nome = (|) => {\n    \n};',query:'document.querySelector("|")',click:'addEventListener("click", function () {\n    |\n});',for:'for (let i = 0; i < |; i++) {\n    \n}',if:'if (|) {\n    \n}'},py:{print:'print(|)',def:'def nome(|):\n    ',for:'for i in range(|):\n    ',if:'if |:\n    '}};
 return (map[ext]&&map[ext][word])||null;
 }
-/* Anteprima live del sito: localhost simulato, zero script esterni */
+/* Live website preview: localhost simulato, zero script esterni */
 let previewMode='image',livePaused=false,siteTimer=null,siteRendered=false,sitePending=false;
 function setPreviewMode(mode,render){
 previewMode=mode;
@@ -691,7 +691,7 @@ return '<script>(function(){'+
 '["log","info","warn","error"].forEach(function(k){var old=console[k];console[k]=function(){send(k,arguments);if(old)old.apply(console,arguments);};});'+
 'window.addEventListener("error",function(e){send("error",[e.message+" (riga "+e.lineno+")"]);});'+
 'window.addEventListener("unhandledrejection",function(e){send("error",["Promise: "+e.reason]);});'+
-'document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[href]"):null;if(a&&!/^#/.test(a.getAttribute("href"))){e.preventDefault();send("warn",["Link non aperto nell’anteprima: "+a.getAttribute("href")]);}});'+
+'document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[href]"):null;if(a&&!/^#/.test(a.getAttribute("href"))){e.preventDefault();send("warn",["Link not opened in preview: "+a.getAttribute("href")]);}});'+
 'document.addEventListener("submit",function(e){e.preventDefault();send("warn",["Form non inviato nell’anteprima."]);});'+
 '})();<\/script>';
 }
@@ -701,7 +701,7 @@ const index=siteFile('index.html');
 let html=index?index.content:(f&&extOf(f.name)==='html'?f.content:SITE_FILES[0].content);
 const cssFile=siteFile('style.css'),jsFile=siteFile('script.js');
 const css=cssFile?cssFile.content:'',js=jsFile?jsFile.content:'';
-if(!/<html[\s>]/i.test(html))html='<!DOCTYPE html>\n<html lang="it">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Sito DevPad</title>\n</head>\n<body>\n'+html+'\n</body>\n</html>';
+if(!/<html[\s>]/i.test(html))html='<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Sito DevPad</title>\n</head>\n<body>\n'+html+'\n</body>\n</html>';
 const styleTag='<style>\n'+css.replace(/<\/style/gi,'<\\/style')+'\n</style>';
 if(/<link[^>]*href=["'][^"']*style\.css["'][^>]*>/i.test(html))html=html.replace(/<link[^>]*href=["'][^"']*style\.css["'][^>]*>/i,()=>styleTag);
 else if(css)html=html.replace(/<\/head>/i,()=>styleTag+'\n</head>');
@@ -718,13 +718,13 @@ box.appendChild(line);box.scrollTop=box.scrollHeight;
 }
 function updateLiveState(){
 $('liveDot').classList.toggle('paused',livePaused);
-$('liveBtn').textContent=livePaused?'▶ Riprendi live':'⏸ Pausa';
+$('liveBtn').textContent=livePaused?'▶ Riprendi live':'⏸ Pause';
 $('liveState').textContent=livePaused?(sitePending?'· in pausa · modifiche in attesa':'· in pausa'):'· live';
 }
 function renderSitePreview(manual){
 const frame=$('siteFrame');if(!frame)return;
 $('siteConsole').innerHTML='';
-siteConsoleLine('sys','localhost:5500/index.html · '+(manual?'ricaricata':'aggiornata')+' alle '+nowTime());
+siteConsoleLine('sys','localhost:5500/index.html · '+(manual?'ricaricata':'aggiornata')+' at '+nowTime());
 frame.srcdoc=buildSite(false);
 siteRendered=true;sitePending=false;updateLiveState();
 }
@@ -742,7 +742,7 @@ log('Sito scaricato come unico file: sito-devpad.html (HTML, CSS e JS uniti).');
 $('siteBtn').onclick=newSite;
 $('modeSiteBtn').onclick=()=>setPreviewMode('site');
 $('modeImageBtn').onclick=()=>setPreviewMode('image');
-$('liveBtn').onclick=()=>{livePaused=!livePaused;updateLiveState();if(!livePaused)renderSitePreview(false);log(livePaused?'Anteprima live in pausa: le modifiche non vengono applicate.':'Anteprima live ripresa.');};
+$('liveBtn').onclick=()=>{livePaused=!livePaused;updateLiveState();if(!livePaused)renderSitePreview(false);log(livePaused?'Live preview paused: changes are not applied.':'Live preview resumed.');};
 $('reloadSiteBtn').onclick=()=>renderSitePreview(true);
 $('downloadSiteBtn').onclick=downloadSite;
 $('clearSiteConsoleBtn').onclick=()=>{$('siteConsole').innerHTML='';};
@@ -767,4 +767,4 @@ demoImage();
 if(!restore())loadExamples();
 switchTo(activeId);
 autosave();renderChrome();
-output.textContent='DevPad v0.3 alpha pronto. Siti HTML/CSS/JS con anteprima live e Python/JES. Scheda attiva: '+(active()?active().name:'nessuna')+'. Modifica e guarda l’anteprima live; per Python/JES premi Run.\n';
+output.textContent='DevPad ready. HTML/CSS/JS websites with live preview and Python/JES. Active tab: '+(active()?active().name:'none')+'. Edit and watch the live preview; press Run for Python/JES.\n';
