@@ -1,4 +1,4 @@
-/* DevPad v0.5 alpha — fondamenta workspace.
+/* DevPad v0.6 alpha — fondamenta workspace.
    Layer sopra l'app esistente: editor, Python/JES e anteprima restano quelli di v0.3.
    Formato .devpad v2 (progetto o workspace); import compatibile con v1 e v3. */
 (() => {
@@ -112,7 +112,7 @@ function renderWorkspace() {
     '<div class="ws-row"><button data-ws="new">＋ Progetto</button><button data-ws="rename" class="secondary">Rinomina</button><button data-ws="duplicate" class="secondary">Duplica</button><button data-ws="delete" class="secondary">Elimina</button></div>' +
     '<div class="ws-row"><button data-ws="newfile">＋ File</button><button data-ws="newfolder" class="secondary">＋ Cartella</button></div>' +
     '<div class="ws-row"><button data-ws="zipout" class="secondary">Esporta ZIP</button><button data-ws="import" class="secondary">Importa ZIP/.devpad</button><button data-ws="wsout" class="secondary">Salva workspace</button></div>' +
-    '<div style="color:#8b949e;font-size:12px">v0.5 alpha · progetti e cartelle restano su questo dispositivo.</div>';
+    '<div style="color:#8b949e;font-size:12px">v0.6 alpha · progetti e cartelle restano su questo dispositivo.</div>';
   q('wsProject').onchange = e => activateProject(e.target.value);
   panel.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => wsAction(b.dataset.ws));
 }
@@ -427,7 +427,7 @@ window.addEventListener('message', e => {
 
 /* ---------- Avvio v0.4 ---------- */
 loadWS(); syncGlobal();
-const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v0.5 alpha · workspace';
+const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v0.6 alpha · workspace';
 document.querySelectorAll('aside h3').forEach(h => { if (/file aperti/i.test(h.textContent)) h.textContent = 'Explorer'; });
 renderWorkspace();
 const input = q('openFile');
@@ -463,5 +463,5 @@ const p0 = proj();
 currentFolder = p0.activeFileId && fileById(p0.activeFileId) ? dirOf(fileById(p0.activeFileId).path) : '';
 if (p0.activeFileId) origSwitch(p0.activeFileId); else editor.value = '';
 renderChrome(); saveWS();
-log('DevPad v0.5 alpha — workspace con progetti, cartelle e ZIP pronto.');
+log('DevPad v0.6 alpha — workspace con progetti, cartelle e ZIP pronto.');
 })();

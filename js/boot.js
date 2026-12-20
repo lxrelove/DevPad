@@ -36,3 +36,6 @@
   new MutationObserver(bindProjectSelect).observe(document.getElementById('sidebar'), { childList: true, subtree: true });
   markSaved(); renderChrome();
 })();
+
+/* v0.6: offline PWA */
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
