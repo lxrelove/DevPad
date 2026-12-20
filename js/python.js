@@ -16,8 +16,8 @@
     }
     return pyodidePromise;
   };
-  const originalRun = window.runActive;
-  window.runActive = async function () {
+  const originalRun = window.run;
+  window.run = async function () {
     const file = typeof active === 'function' ? active() : null;
     const code = file ? file.content : '';
     const isJes = /makePicture|pickAFile|getPixels|show\s*\(/.test(code);
@@ -36,5 +36,5 @@
     }
   };
   const runBtn = document.getElementById('runBtn');
-  if (runBtn) runBtn.onclick = () => window.runActive();
+  if (runBtn) runBtn.onclick = () => window.run();
 })();
