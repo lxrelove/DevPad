@@ -126,3 +126,16 @@ body.hidePreview section{grid-column:2}
 @media(max-width:980px){body.hidePreview main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}body.hidePreview section{grid-column:1}}
 
 #versionBadge{background:#007acc;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+
+/* Minimal main screen */
+#examples,#siteBtn{display:none!important}
+aside h3:nth-of-type(2),aside h3:nth-of-type(3){display:none}
+#renameBtn,#duplicateBtn,#closeBtn,#saveProjectBtn,#findBtn{display:none!important}
+#themeSelect{display:none!important}
+#minimap{display:none!important}
+#output{height:54px;max-height:54px}
+body.hideSide main{grid-template-columns:minmax(0,1fr) 360px}
+body.hideSide section{grid-column:1}
+body.hideSide.hidePreview main{grid-template-columns:minmax(0,1fr)}
+body.hideSide.hidePreview section{grid-column:1}
+@media(max-width:980px){body.hideSide main,body.hideSide.hidePreview main{grid-template-columns:minmax(0,1fr)}}
