@@ -62,7 +62,7 @@ document.body.classList.add('hidePreview','hideSide');
 (() => {
   const input=document.getElementById('terminalInput'), out=document.getElementById('output');
   const print=t=>{out.textContent += '\n$ '+t; out.scrollTop=out.scrollHeight;};
-  document.getElementById('terminalToggle')?.addEventListener('click',()=>document.body.classList.toggle('hideTerminal'));
+  document.getElementById('terminalToggle')?.addEventListener('click',()=>document.body.classList.toggle('terminalOpen'));
   input?.addEventListener('keydown',e=>{
     if(e.key!=='Enter')return;
     const cmd=input.value.trim(); input.value=''; if(!cmd)return; print(cmd);
@@ -75,3 +75,7 @@ document.body.classList.add('hidePreview','hideSide');
     else print('Unknown command. Type help.');
   });
 })();
+
+document.getElementById('output')?.addEventListener('click',()=>document.body.classList.toggle('terminalOpen'));
+
+document.getElementById('siteConsoleHead')?.addEventListener('click',()=>document.body.classList.toggle('siteConsoleOpen'));
