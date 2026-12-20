@@ -1,4 +1,4 @@
-/* v0.9.2 alpha: adatta i dialoghi workspace alla firma esistente e segna salvato. */
+/* v0.9.3 alpha: adatta i dialoghi workspace alla firma esistente e segna salvato. */
 (() => {
   const origDialog = showDialog;
   showDialog = opts => origDialog({
@@ -23,7 +23,7 @@
     renderChrome();
   };
   const out = document.getElementById('output');
-  if (out) out.textContent = out.textContent.replace(/v0\.[34] alpha/g, 'v0.9.2 alpha');
+  if (out) out.textContent = out.textContent.replace(/v0\.[34] alpha/g, 'v0.9.3 alpha');
   savedSnapshot = Object.fromEntries(files.map(f => [f.name, f.content]));
   renderChrome();
 })();

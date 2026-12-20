@@ -21,7 +21,7 @@
     const file = typeof active === 'function' ? active() : null;
     const code = file ? file.content : '';
     const isJes = /makePicture|pickAFile|getPixels|show\s*\(/.test(code);
-    if (!file || !file.name.endsWith('.py') || isJes || !originalRun) return originalRun && originalRun();
+    if (!file || !(file.name.endsWith('.py') || file.name.endsWith('.txt')) || isJes || !originalRun) return originalRun && originalRun();
     const out = document.getElementById('output');
     out.textContent = 'Loading real Python… first run can take a few seconds.';
     try {
