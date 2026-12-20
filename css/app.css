@@ -192,3 +192,5 @@ body.showMinimap #minimap{display:block!important}
 html,body{touch-action:pan-x pan-y;overscroll-behavior:none}header{padding-top:env(safe-area-inset-top)}
 
 header{background:#252526!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important}
+
+html,body{background:#09060f!important}header{background:#09060f!important}

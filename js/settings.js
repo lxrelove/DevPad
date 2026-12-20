@@ -41,3 +41,9 @@
   const make=(label,cmd)=>{const btn=document.createElement('button');btn.textContent=label;btn.className='secondary';btn.onclick=()=>{document.getElementById('editor')?.focus();document.execCommand(cmd);};document.querySelector('header')?.appendChild(btn);};
   make('Undo','undo');make('Redo','redo');
 })();
+
+(() => {
+  const btn=document.createElement('button');btn.textContent='Fullscreen';btn.className='secondary';
+  btn.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){alert('Fullscreen not available here');}};
+  document.querySelector('header')?.appendChild(btn);
+})();
