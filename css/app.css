@@ -188,3 +188,5 @@ html[data-theme=forest] #editor,html[data-theme=forest] #highlight{background:#1
 html[data-theme=light] #editor,html[data-theme=light] #highlight{background:#ffffff!important;color:#111111!important}
 #minimap{display:none!important;width:54px;flex:0 0 54px}
 body.showMinimap #minimap{display:block!important}
+
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none}header{padding-top:env(safe-area-inset-top)}

@@ -400,7 +400,7 @@ function pyToJs(expr){
     if(idx%2===1)return part;
     let s=part.replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\b/g,'!');
     let prev;
-    s=(function(x){let i;while((i=x.indexOf('//'))>=0){let a=i-1;while(a>=0&&x[a]===' ')a--;const aEnd=a+1;if(x[a]===')'){let d=0;while(a>=0){if(x[a]===')')d++;else if(x[a]==='('){d--;if(!d)break;}a--;}while(a>0&&/[\w.]/.test(x[a-1]))a--;}else{while(a>=0&&/[\w.]/.test(x[a]))a--;a++;}let b=i+2;while(b<x.length&&x[b]===' ')b++;const bStart=b;if(x[b]==='('){let d=0;while(b<x.length){if(x[b]==='(')d++;else if(x[b]===')'){d--;if(!d){b++;break;}}b++;}}else{while(b<x.length&&/[\w.]/.test(x[b]))b++;if(x[b]==='('){let d=0;while(b<x.length){if(x[b]==='(')d++;else if(x[b]===')'){d--;if(!d){b++;break;}}b++;}}}x=x.slice(0,a)+'Math.floor('+x.slice(a,aEnd)+'/'+x.slice(bStart,b)+')'+x.slice(b);}return x;})(s);
+    s=s.replace(/\/\//g,'/');
     return s;
   }).join('');
 }
