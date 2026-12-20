@@ -16,7 +16,7 @@
 <body>
 <header>
 <button class="secondary small" id="menuBtn" title="Toggle Explorer">☰</button>
-<b>DevPad</b><span id="versionBadge">v0.7.7 alpha</span><span class="sub">alpha v0.7.7 · Python/JES and HTML/CSS/JS websites for iPad</span>
+<b>DevPad</b><span id="versionBadge">v0.8.0 alpha</span><span class="sub">alpha v0.8.0 · Python/JES and HTML/CSS/JS websites for iPad</span>
 <div style="flex:1"></div>
 <button class="secondary" id="newBtn">＋ New</button>
 <button class="secondary" id="openBtn">Open…</button>
@@ -66,7 +66,7 @@
 <div id="editorBox"><pre id="highlight" aria-hidden="true"><code id="highlightCode"></code></pre><textarea id="editor" spellcheck="false" aria-label="Code editor"></textarea></div>
 <div id="empty"><div>No file open.</div><button id="emptyNewBtn">＋ New .py file</button></div>
 </div>
-<div id="output">Python ready. Edit and watch the live preview; press Run for Python/JES.</div>
+<div id="terminalBar"><button class="secondary small" id="terminalToggle">Terminal</button><input id="terminalInput" placeholder="help, ls, cd, cat file, run, clear" aria-label="Terminal command"></div><div id="output">Python ready. Edit and watch the live preview; press Run for Python/JES.</div>
 </section>
 <div class="preview" id="previewPanel">
 <div class="previewHead"><h3>PREVIEW</h3><div class="seg" role="group" aria-label="Preview type"><button id="modeSiteBtn" type="button">🌐 Website</button><button id="modeImageBtn" type="button">🖼 Image</button></div></div>

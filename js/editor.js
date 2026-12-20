@@ -58,3 +58,20 @@
 })();
 
 document.body.classList.add('hidePreview');
+
+(() => {
+  const input=document.getElementById('terminalInput'), out=document.getElementById('output');
+  const print=t=>{out.textContent += '\n$ '+t; out.scrollTop=out.scrollHeight;};
+  document.getElementById('terminalToggle')?.addEventListener('click',()=>document.body.classList.toggle('hideTerminal'));
+  input?.addEventListener('keydown',e=>{
+    if(e.key!=='Enter')return;
+    const cmd=input.value.trim(); input.value=''; if(!cmd)return; print(cmd);
+    const [name,...args]=cmd.split(/\s+/);
+    if(name==='help')print('help · ls · cat <file> · run · clear');
+    else if(name==='ls')print((window.files||[]).map(f=>f.name).join('  ')||'No files');
+    else if(name==='cat'){const f=(window.files||[]).find(x=>x.name===args.join(' '));print(f?f.content:'File not found');}
+    else if(name==='run')document.getElementById('runBtn')?.click();
+    else if(name==='clear')out.textContent='';
+    else print('Unknown command. Type help.');
+  });
+})();

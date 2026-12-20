@@ -139,3 +139,7 @@ body.hideSide section{grid-column:1}
 body.hideSide.hidePreview main{grid-template-columns:minmax(0,1fr)}
 body.hideSide.hidePreview section{grid-column:1}
 @media(max-width:980px){body.hideSide main,body.hideSide.hidePreview main{grid-template-columns:minmax(0,1fr)}}
+
+#terminalBar{display:flex;gap:6px;padding:6px;background:#252526;border-top:1px solid #2b2b2b}
+#terminalInput{flex:1;background:#1e1e1e;color:#fff;border:1px solid #3c3c3c;border-radius:4px;padding:6px 8px;font-family:ui-monospace,monospace}
+body.hideTerminal #output,body.hideTerminal #terminalInput{display:none}
