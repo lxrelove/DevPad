@@ -1,4 +1,4 @@
-/* DevPad v0.7.1 alpha — fondamenta workspace.
+/* DevPad v0.7.2 alpha — fondamenta workspace.
    Layer sopra l'app esistente: editor, Python/JES e anteprima restano quelli di v0.3.
    Formato .devpad v2 (progetto o workspace); import compatibile con v1 e v3. */
 (() => {
@@ -112,7 +112,7 @@ function renderWorkspace() {
     '<div class="ws-row"><button data-ws="new">＋ Project</button><button data-ws="rename" class="secondary">Rename</button><button data-ws="duplicate" class="secondary">Duplicate</button><button data-ws="delete" class="secondary">Delete</button></div>' +
     '<div class="ws-row"><button data-ws="newfile">＋ File</button><button data-ws="newfolder" class="secondary">＋ Folder</button></div>' +
     '<div class="ws-row"><button data-ws="zipout" class="secondary">Export ZIP</button><button data-ws="import" class="secondary">Import ZIP/.devpad</button><button data-ws="wsout" class="secondary">Save workspace</button></div>' +
-    '<div style="color:#8b949e;font-size:12px">v0.7.1 alpha · projects and folders stay on this device.</div>';
+    '<div style="color:#8b949e;font-size:12px">v0.7.2 alpha · projects and folders stay on this device.</div>';
   q('wsProject').onchange = e => activateProject(e.target.value);
   panel.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => wsAction(b.dataset.ws));
 }
@@ -427,7 +427,7 @@ window.addEventListener('message', e => {
 
 /* ---------- Avvio v0.4 ---------- */
 loadWS(); syncGlobal();
-const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v0.7.1 alpha · workspace';
+const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v0.7.2 alpha · workspace';
 document.querySelectorAll('aside h3').forEach(h => { if (/file aperti/i.test(h.textContent)) h.textContent = 'Explorer'; });
 renderWorkspace();
 const input = q('openFile');
@@ -438,8 +438,8 @@ if (q('deleteBtn')) q('deleteBtn').onclick = () => deleteActive();
 if (q('duplicateBtn')) q('duplicateBtn').onclick = () => duplicateActive();
 if (q('saveProjectBtn')) q('saveProjectBtn').onclick = () => saveProject();
 if (q('resetBtn')) q('resetBtn').onclick = async () => {
-  const ok = await showDialog({ title: 'Ripristinare gli esempi?', label: 'Scrivi RIPRISTINA per confermare', value: '', hint: 'I file del progetto attivo verranno sostituiti dagli esempi.', okText: 'Ripristina', danger: true });
-  if (ok !== 'RIPRISTINA') return;
+  const ok = await showDialog({ title: 'Reset examples?', label: 'Type RESET to confirm', value: '', hint: 'Active project files will be replaced by examples.', okText: 'Reset', danger: true });
+  if (ok !== 'RESET') return;
   loadExamples();
   const p = proj(); p.files = files.map(f => normFile({ path: f.name, content: f.content })); p.folders = [];
   p.open = p.files.map(f => f.id); p.activeFileId = p.open[0] || null; syncGlobal();
@@ -463,5 +463,5 @@ const p0 = proj();
 currentFolder = p0.activeFileId && fileById(p0.activeFileId) ? dirOf(fileById(p0.activeFileId).path) : '';
 if (p0.activeFileId) origSwitch(p0.activeFileId); else editor.value = '';
 renderChrome(); saveWS();
-log('DevPad v0.7.1 alpha — workspace with projects, folders and ZIP ready.');
+log('DevPad v0.7.2 alpha — workspace with projects, folders and ZIP ready.');
 })();

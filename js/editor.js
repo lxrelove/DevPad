@@ -41,7 +41,18 @@
     setTimeout(draw, 300);
   }
   document.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); document.body.classList.toggle('showSide'); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); document.body.classList.toggle(window.innerWidth<=980?'showSide':'hideSide'); }
     if ((e.metaKey || e.ctrlKey) && e.key === '\\') { e.preventDefault(); document.querySelector('.preview')?.classList.toggle('expanded'); }
   });
+})();
+
+(() => {
+  const toggleSidebar=()=>document.body.classList.toggle(window.innerWidth<=980?'showSide':'hideSide');
+  const menu=document.getElementById('menuBtn'); if(menu) menu.onclick=toggleSidebar;
+  const bind=(id,fn)=>{const el=document.getElementById(id); if(el) el.onclick=fn;};
+  bind('activityExplorer',toggleSidebar);
+  bind('activitySearch',()=>document.getElementById('findBtn')?.click());
+  bind('activityRun',()=>document.getElementById('runBtn')?.click());
+  bind('activityPreview',()=>document.getElementById('previewPanel')?.classList.toggle('expanded'));
+  bind('activityHelp',()=>document.getElementById('helpBtn')?.click());
 })();

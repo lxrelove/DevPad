@@ -19,7 +19,7 @@ const SITE_FILES=[
 </head>
 <body>
 <main class="card">
-<p class="eyebrow">DEVPAD · SITO WEB</p>
+<p class="eyebrow">DEVPAD · WEBSITE</p>
 <h1>Ciao dal mio sito 👋</h1>
 <p>Modifica <strong>index.html</strong>, <strong>style.css</strong> o <strong>script.js</strong>: l’anteprima live si aggiorna mentre scrivi.</p>
 <button id="saluta" type="button">Salutami</button>
@@ -608,7 +608,7 @@ $('helpCloseBtn').onclick=()=>$('help').classList.remove('open');
 $('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').classList.remove('open');});
 $('menuBtn').onclick=()=>document.body.classList.toggle('showSide');
 $('resetBtn').onclick=async()=>{
-  if(anyDirty()&&!(await showDialog({title:'Ripristina esempi',message:'Hai modifiche non salvate. Ripristinare gli esempi e perderle?',ok:'Ripristina'})))return;
+  if(anyDirty()&&!(await showDialog({title:'Reset examples',message:'You have unsaved changes. Reset examples and lose them?',ok:'Reset'})))return;
   try{localStorage.removeItem('devpad-v3');localStorage.removeItem('devpad-v2');}catch(e){}
   loadExamples();switchTo(activeId);autosave();renderChrome();log('Esempi e sito ripristinati.');
 };
