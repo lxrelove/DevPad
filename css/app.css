@@ -170,3 +170,14 @@ section{grid-column:1!important}
 #output{height:28px!important;max-height:28px!important}
 body.terminalOpen #output{height:180px!important;max-height:180px!important}
 @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr) 440px!important}body.hidePreview main{grid-template-columns:minmax(0,1fr)!important}}
+
+#settingsPanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;place-items:center}
+#settingsPanel.open{display:grid}
+.settingsCard{background:#252526;color:#fff;width:min(420px,92vw);border-radius:12px;padding:20px;display:grid;gap:14px}
+.settingsCard label{display:flex;justify-content:space-between;gap:12px;align-items:center}
+html[data-theme=light] section,html[data-theme=light] #editorBox{background:#fff;color:#111}
+html[data-theme=midnight] section{background:#0b1026}
+html[data-theme=forest] section{background:#102018}
+html[data-terminal-theme=light] #output{background:#f3f3f3;color:#111}
+html[data-terminal-theme=midnight] #output{background:#070b1d;color:#b7c7ff}
+html[data-terminal-theme=forest] #output{background:#07150d;color:#9fe8b1}
