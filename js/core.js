@@ -13,17 +13,17 @@ const SITE_FILES=[
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Il mio sito</title>
+<title>My website</title>
 <link rel="stylesheet" href="style.css">
 <script src="script.js" defer><\/script>
 </head>
 <body>
 <main class="card">
 <p class="eyebrow">DEVPAD · WEBSITE</p>
-<h1>Ciao dal mio sito 👋</h1>
-<p>Modifica <strong>index.html</strong>, <strong>style.css</strong> o <strong>script.js</strong>: l’anteprima live si aggiorna mentre scrivi.</p>
-<button id="saluta" type="button">Salutami</button>
-<p id="messaggio">Premi il pulsante.</p>
+<h1>Hello from my website 👋</h1>
+<p>Edit <strong>index.html</strong>, <strong>style.css</strong> or <strong>script.js</strong>: live preview updates while you type.</p>
+<button id="greet" type="button">Say hello</button>
+<p id="message">Press the button.</p>
 </main>
 </body>
 </html>
@@ -61,7 +61,7 @@ let saluti = 0;
 
 pulsante.addEventListener("click", function () {
   saluti = saluti + 1;
-  messaggio.textContent = "Ciao! Saluti ricevuti: " + saluti;
+  message.textContent = "Hello! Greetings received: " + saluti;
   console.log("Saluto numero " + saluti);
 });
 
@@ -115,7 +115,7 @@ function renderChrome(){
   const tabs=$('tabs');tabs.innerHTML='';
   files.forEach(f=>{
     const tab=document.createElement('div');
-    tab.className='tab'+(f.id===activeId?' active':'');tab.setAttribute('role','tab');tab.title=f.name+(isDirty(f)?' — modifiche non salvate':'');
+    tab.className='tab'+(f.id===activeId?' active':'');tab.setAttribute('role','tab');tab.title=f.name+(isDirty(f)?' — unsaved changes':'');
     const label=document.createElement('span');label.textContent=iconFor(f.name)+' '+f.name;tab.appendChild(label);
     if(isDirty(f)){const d=document.createElement('span');d.className='dot';d.textContent='●';d.title='Unsaved';tab.appendChild(d);}
     const x=document.createElement('button');x.className='x';x.textContent='×';x.title='Close '+f.name;
@@ -137,7 +137,7 @@ function renderChrome(){
   ['savePyBtn','renameBtn','duplicateBtn','closeBtn','runBtn'].forEach(id=>{$(id).disabled=!has;});
   $('saveProjectBtn').disabled=!files.length;
   $('editorBox').style.display=has?'':'none';$('gutter').style.display=has?'':'none';$('empty').style.display=has?'none':'flex';
-  $('fileHint').textContent=has?(f.name+' · '+f.content.split('\n').length+' righe'):'';
+  $('fileHint').textContent=has?(f.name+' · '+f.content.split('\n').length+' lines'):'';
   document.title=(has&&isDirty(f)?'● ':'')+(has?f.name+' — ':'')+'DevPad';
   $('savePyBtn').textContent=has&&isWeb(f)?'💾 Save file':'💾 Save .py';
 $('runBtn').textContent=has&&isWeb(f)?'▶ Preview':'▶ Run';
@@ -157,12 +157,12 @@ function cursorLineCol(){
 }
 function updateStatus(){
   const f=active(),lc=cursorLineCol();
-  $('cursorPos').textContent='Riga '+lc.line+', Colonna '+lc.col;
+  $('cursorPos').textContent='Ln '+lc.line+', Col '+lc.col;
   const ss=$('saveState');
   if(!f){ss.textContent='No file open';ss.className='';}
   else if(isDirty(f)){ss.textContent='● Unsaved: '+f.name;ss.className='dirty';}
   else{ss.textContent='✓ Saved'+(lastSavedAt?' at '+lastSavedAt:'')+': '+f.name;ss.className='';}
-  $('draftState').textContent=draftAt?'Bozza nel browser: '+draftAt:'';
+  $('draftState').textContent=draftAt?'Draft saved: '+draftAt:'';
 }
 function switchTo(id){
   const f=files.find(x=>x.id===id);if(!f)return;
@@ -692,7 +692,7 @@ return '<script>(function(){'+
 'window.addEventListener("error",function(e){send("error",[e.message+" (riga "+e.lineno+")"]);});'+
 'window.addEventListener("unhandledrejection",function(e){send("error",["Promise: "+e.reason]);});'+
 'document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[href]"):null;if(a&&!/^#/.test(a.getAttribute("href"))){e.preventDefault();send("warn",["Link not opened in preview: "+a.getAttribute("href")]);}});'+
-'document.addEventListener("submit",function(e){e.preventDefault();send("warn",["Form non inviato nell’anteprima."]);});'+
+'document.addEventListener("submit",function(e){e.preventDefault();send("warn",["Form not submitted in preview."]);});'+
 '})();<\/script>';
 }
 function buildSite(forDownload){
@@ -724,7 +724,7 @@ $('liveState').textContent=livePaused?(sitePending?'· in pausa · modifiche in 
 function renderSitePreview(manual){
 const frame=$('siteFrame');if(!frame)return;
 $('siteConsole').innerHTML='';
-siteConsoleLine('sys','localhost:5500/index.html · '+(manual?'ricaricata':'aggiornata')+' at '+nowTime());
+siteConsoleLine('sys','localhost:5500/index.html · '+(manual?'reloaded':'updated')+' at '+nowTime());
 frame.srcdoc=buildSite(false);
 siteRendered=true;sitePending=false;updateLiveState();
 }
@@ -756,7 +756,7 @@ document.querySelectorAll('.widthBtn').forEach(btn=>{
 btn.onclick=()=>{
 document.querySelectorAll('.widthBtn').forEach(b=>b.classList.toggle('on',b===btn));
 $('siteFrame').style.width=btn.dataset.w==='full'?'100%':btn.dataset.w+'px';
-log('Larghezza anteprima: '+(btn.dataset.w==='full'?'intera':btn.dataset.w+' px')+'.');
+log('Preview width: '+(btn.dataset.w==='full'?'full':btn.dataset.w+' px')+'.');
 };
 });
 window.addEventListener('message',e=>{

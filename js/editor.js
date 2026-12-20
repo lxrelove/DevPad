@@ -53,6 +53,8 @@
   bind('activityExplorer',toggleSidebar);
   bind('activitySearch',()=>document.getElementById('findBtn')?.click());
   bind('activityRun',()=>document.getElementById('runBtn')?.click());
-  bind('activityPreview',()=>document.getElementById('previewPanel')?.classList.toggle('expanded'));
+  bind('activityPreview',()=>document.body.classList.toggle('hidePreview'));
   bind('activityHelp',()=>document.getElementById('helpBtn')?.click());
 })();
+
+document.body.classList.add('hidePreview');
