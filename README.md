@@ -1,53 +1,33 @@
 # DevPad
 
-> Editor in stile VS Code per iPad: siti HTML/CSS/JS con anteprima live e Python/JES per le immagini, tutto nel browser.
+Editor in stile VS Code per iPad: siti HTML/CSS/JS con anteprima live e Python/JES per le immagini, tutto nel browser, senza account e senza script esterni.
 
-![Anteprima di DevPad: editor con i tab del sito e anteprima live](docs/preview.svg)
+**▶ [Apri la demo](https://lxrelove.github.io/DevPad/)** · [Roadmap](https://github.com/users/lxrelove/projects/1) · [Release](https://github.com/lxrelove/DevPad/releases)
 
-**▶ [Apri la demo](https://lxrelove.github.io/devpad/)** — funziona in Safari su iPad e nei browser desktop. Su iPad: **Condividi → Aggiungi alla schermata Home** per aprirla a tutto schermo, come una app.
+![Anteprima di DevPad: editor con tab e anteprima live](docs/preview.svg)
 
-## Che cos’è
+## Che cos'è
 
-DevPad è un editor di codice che vive in una sola pagina web, senza account e senza server. Ha due modi di lavoro:
+DevPad è una sola pagina web (`index.html`) con due modi di lavoro:
 
-- **Siti web** — tre tab collegati (`index.html`, `style.css`, `script.js`) e un’anteprima che si aggiorna mentre scrivi.
-- **Python/JES** — esercizi sulle immagini: scrivi il codice, premi **Run** e vedi subito la foto trasformata.
-
-Il lavoro resta nel browser (bozza automatica) e si salva scaricando file. **Zero script, font e librerie esterne:** tutto è incluso nella pagina.
+- **Siti**: scrivi HTML, CSS e JavaScript e vedi subito il risultato in una finta barra `localhost`, come in un editor vero.
+- **Python/JES**: esercizi sulle immagini in stile JES (`makePicture`, `getPixels`, `show`, `pickAFile`…), con immagine di partenza, prima/dopo e console.
 
 ## Come funziona
 
-### Siti HTML/CSS/JS
+- **Workspace (v0.4 alpha)**: più progetti sullo stesso dispositivo. Ogni progetto si crea da template **sito**, **Python** o **vuoto** e si può rinominare, duplicare ed eliminare.
+- **Explorer**: cartelle e percorsi veri (es. `css/style.css`, `js/app.js`), breadcrumb del file aperto e tab separate dai file: chiudere una tab non elimina il file. Per spostare un file, rinominalo scrivendo il nuovo percorso.
+- **Sito live**: l'anteprima segue i collegamenti relativi nelle cartelle (`css/…`, `js/…`, `../…`) e i link tra pagine HTML del progetto.
+- **Salvataggio**: tutto resta nel browser (localStorage), senza server. Esporta/importa **ZIP** con le cartelle, oppure file **`.devpad` v2** di progetto o dell'intero workspace; l'import accetta anche i vecchi `.devpad` v1/v3.
+- Su iPad: **Condividi → Aggiungi alla schermata Home** per aprirla a tutto schermo, come una app.
 
-1. Apri **Apri sito HTML/CSS/JS** in Esplora: trovi i tre tab già collegati tra loro.
-2. Modifica uno dei tre file: l’anteprima su **localhost simulato** si aggiorna mentre scrivi, unendo HTML, CSS e JS.
-3. Con **Pausa**, **Ricarica** ed **Espandi** controlli l’anteprima; le larghezze **Intera**, **Tablet 768** e **Telefono 390** mostrano come si adatta il sito. La **console del sito** sotto l’anteprima mostra `console.log` ed errori JavaScript.
-4. **Scarica sito** salva tutto in un unico file HTML; **Salva file** scarica il singolo tab (`.html`, `.css` o `.js`).
+## Versioni
 
-L’editor evidenzia la sintassi, chiude da solo tag e parentesi e conosce gli snippet: `!` + Tab crea la pagina HTML base collegata a `style.css` e `script.js`; un tag o uno snippet + Tab lo espande (per esempio `div`, `flex`, `log`).
+| Versione | Novità |
+| --- | --- |
+| **v0.4.0-alpha** | Fondamenta workspace: più progetti con template, Explorer con cartelle/percorsi/breadcrumb, tab separate, sposta rinominando il percorso, import/export ZIP, `.devpad` v2 compatibile con v1 |
+| v0.3 | Siti live con finta barra localhost e console del sito |
+| v0.2 | Tab, salvataggio automatico e file `.devpad` |
+| v0.1 | Python/JES: immagini, esempi ed esercizi |
 
-### Python/JES
-
-1. Apri un esempio JES in Esplora, oppure **Carica foto** per usare una tua immagine.
-2. Premi **Run**: l’interprete incluso esegue il sottoinsieme Python degli esercizi JES (`pickAFile`, `makePicture`, `getPixels`, `getRed`/`setRed`, `show`, `print` e simili) e aggiorna immagine e output. Riparte sempre dalla foto originale.
-3. **Salva .py** scarica il file attivo; **Salva progetto** scarica un `.devpad` con tutti i tab aperti, che **Apri…** sa riaprire.
-
-In entrambi i modi: tab multipli con pallino arancione per le modifiche non salvate, rinomina/duplica/chiudi, cerca e sostituisci, barra di stato e scorciatoie da tastiera (il pulsante ⌨ le elenca dentro l’app).
-
-## Limiti
-
-- Python è il sottoinsieme JES per le immagini: niente classi, librerie o `import` veri; i suoni non ci sono.
-- Il localhost è simulato nel browser: nessun server vero, e dall’anteprima i link esterni e l’invio dei form non partono.
-- Il salvataggio scarica file: il browser non scrive direttamente nelle cartelle. La bozza automatica resta solo in questo browser.
-
-## Struttura
-
-```text
-devpad/
-├── index.html      # tutta l’app in un file (zero script esterni)
-├── README.md       # questa pagina
-└── docs/
-    └── preview.svg # anteprima dell’interfaccia
-```
-
-Versioni e novità stanno nella [pagina delle release](https://github.com/lxrelove/devpad/releases).
+Dettagli e download nelle [release](https://github.com/lxrelove/DevPad/releases). Le prossime tappe sono nella [roadmap](https://github.com/users/lxrelove/projects/1).
