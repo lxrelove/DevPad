@@ -11,7 +11,7 @@
   <label><input id="setWrap" type="checkbox"> Word wrap</label>
   <label><input id="setMinimap" type="checkbox"> Minimap</label>
   <label><input id="setLines" type="checkbox"> Line numbers</label>
-  <button id="settingsClose">Close</button></div>`;
+  <p>Quick guide: Explorer opens files, Preview shows website/image, Run executes Python/JES, Terminal accepts help/ls/cat/run/clear.</p><button id="settingsClose">Close</button></div>`;
   document.body.appendChild(panel);
   const apply=()=>{
     localStorage.setItem('devpad.settings',JSON.stringify(settings));
@@ -29,4 +29,15 @@
   btn.onclick=()=>{sync();panel.classList.add('open');};
   document.querySelector('header')?.appendChild(btn);
   sync();apply();
+})();
+
+(() => {
+  const btn=document.createElement('button');btn.textContent='Clear all';btn.className='secondary';btn.title='Clear current file';
+  btn.onclick=async()=>{const ed=document.getElementById('editor');if(!ed||!ed.value)return;if(!confirm('Clear all code in current file?'))return;ed.value='';ed.dispatchEvent(new Event('input',{bubbles:true}));ed.focus();};
+  document.querySelector('header')?.appendChild(btn);
+})();
+
+(() => {
+  const make=(label,cmd)=>{const btn=document.createElement('button');btn.textContent=label;btn.className='secondary';btn.onclick=()=>{document.getElementById('editor')?.focus();document.execCommand(cmd);};document.querySelector('header')?.appendChild(btn);};
+  make('Undo','undo');make('Redo','redo');
 })();
