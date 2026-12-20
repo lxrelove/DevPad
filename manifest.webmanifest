@@ -1,1 +1,1 @@
-{"name":"DevPad","short_name":"DevPad","description":"VS Code-style editor for iPad","start_url":"./","scope":"./","display":"standalone","background_color":"#0d1117","theme_color":"#0d1117","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{"name":"DevPad","short_name":"DevPad","description":"VS Code-style editor for iPad","start_url":"./","scope":"./","display":"standalone","background_color":"#000000","theme_color":"#000000","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
