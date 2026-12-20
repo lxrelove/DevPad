@@ -1,0 +1,19 @@
+name: DevPad release
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create Latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(cat VERSION)"
+          gh release view "$VERSION" >/dev/null 2>&1 || gh release create "$VERSION" --title "DevPad $VERSION" --notes "DevPad $VERSION" --latest
