@@ -10,7 +10,7 @@
 
 ## Demo video
 
-<video src="https://raw.githubusercontent.com/lxrelove/DevPad/main/docs/devpad-tiktok.mp4" controls width="360"></video>
+<p align="center"><img src="docs/devpad-demo.gif" width="320" alt="DevPad demo"></p>
 
 [Watch the DevPad demo video](docs/devpad-tiktok.mp4)
 
