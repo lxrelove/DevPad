@@ -6,7 +6,7 @@ grep -q 'css/app.css' index.html
 grep -q 'js/core.js' index.html
 grep -q 'js/python.js' sw.js
 grep -q 'js/settings.js' sw.js
-grep -q 'v1.0.4 beta' index.html
+grep -q 'v1.1.0 beta' index.html
 test -s LICENSE
 grep -q 'rainbow_gradient.py' js/core.js
 grep -q 'sudoku.py' js/core.js
