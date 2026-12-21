@@ -71,4 +71,4 @@ Versions are published as GitHub releases. This is the first public beta: feedba
 
 ## Licence
 
-DevPad is free to use in the public beta. The source code is **all rights reserved**: please do not copy, redistribute or sell it without written permission. See [LICENSE](LICENSE).
+DevPad is free and open source under the **MIT License**. See [LICENSE](LICENSE).
