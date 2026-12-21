@@ -200,7 +200,7 @@ header button{display:none!important}
 header #previewBtn,header button[title="Settings"]{display:inline-flex!important}
 header b{font-size:24px!important}
 
-/* v0.9.16 pre-beta */
+/* v1.0 pre-beta */
 #examples,#siteBtn{display:block!important}
 aside h3:nth-of-type(2),aside h3:nth-of-type(3){display:block}
 #sidebarActions{display:grid;gap:6px;margin-bottom:14px}
@@ -208,3 +208,5 @@ aside h3:nth-of-type(2),aside h3:nth-of-type(3){display:block}
 #activityBar button{font-size:17px}
 header #previewBtn{font-weight:700}
 .settingsCard p{line-height:1.45;margin:6px 0}
+
+.brandLogo{width:34px;height:34px;border-radius:9px;vertical-align:-8px;margin-right:10px;object-fit:cover}
