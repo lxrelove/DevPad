@@ -8,6 +8,12 @@
 
 ![DevPad interface](docs/preview.svg)
 
+## Demo video
+
+<video src="https://raw.githubusercontent.com/lxrelove/DevPad/main/docs/devpad-tiktok.mp4" controls width="360"></video>
+
+[Watch the DevPad demo video](docs/devpad-tiktok.mp4)
+
 ## What it does
 
 - **Workspace:** multiple projects, folders, Explorer, tabs, ZIP and `.devpad` import/export.
@@ -41,12 +47,6 @@ On desktop, open the demo in a modern browser. A downloadable desktop setup is p
 - Real Python needs one online first run to download its engine.
 - Phone layout stability and a downloadable desktop setup are future work.
 - A native iOS app is not planned at this stage.
-
-## Demo video
-
-<video src="https://raw.githubusercontent.com/lxrelove/DevPad/main/docs/devpad-tiktok.mp4" controls width="360"></video>
-
-[Watch the DevPad demo video](docs/devpad-tiktok.mp4)
 
 ## Feedback
 
