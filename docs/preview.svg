@@ -1,106 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
-<title id="title">DevPad: siti HTML/CSS/JS con anteprima live e Python/JES</title>
-<desc id="desc">Editor con i tab index.html, style.css, script.js e un esempio Python, anteprima live su localhost simulato con larghezze intera, tablet e telefono, e console del sito.</desc>
-<defs><linearGradient id="site" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#1f3a5f"/></linearGradient></defs>
-<rect width="1200" height="675" fill="#0d1117"/>
+<title id="title">DevPad editor for iPad</title>
+<desc id="desc">DevPad with a minimal header, VS Code-style activity bar, Python/JES code, website preview and Settings.</desc>
+<rect width="1200" height="675" fill="#09060f"/>
 <g font-family="system-ui,-apple-system,Segoe UI,sans-serif">
-<rect width="1200" height="52" fill="#161b22"/>
-<text x="22" y="34" font-size="21" font-weight="700" fill="#e6edf3">DevPad</text>
-<text x="112" y="34" font-size="13" fill="#8b949e">alpha v0.3.0 · Python/JES e siti HTML/CSS/JS per iPad</text>
-<g font-size="13" fill="#e6edf3" text-anchor="middle">
-<rect x="560" y="10" width="76" height="32" rx="8" fill="#21262d" stroke="#30363d"/><text x="598" y="31">＋ Nuovo</text>
-<rect x="644" y="10" width="62" height="32" rx="8" fill="#21262d" stroke="#30363d"/><text x="675" y="31">Apri…</text>
-<rect x="714" y="10" width="88" height="32" rx="8" fill="#21262d" stroke="#30363d"/><text x="758" y="31">Salva file</text>
-<rect x="810" y="10" width="124" height="32" rx="8" fill="#21262d" stroke="#30363d"/><text x="872" y="31">Salva progetto</text>
-<rect x="942" y="10" width="60" height="32" rx="8" fill="#21262d" stroke="#30363d"/><text x="972" y="31">Cerca</text>
-<rect x="1010" y="10" width="168" height="32" rx="8" fill="#238636"/><text x="1094" y="31" font-weight="700">▶ Anteprima</text>
+<rect width="1200" height="64" fill="#09060f"/>
+<text x="28" y="42" font-size="30" font-weight="800" fill="#ffffff">DevPad</text>
+<rect x="160" y="20" width="118" height="26" rx="13" fill="#007acc"/>
+<text x="219" y="38" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">v0.9.16 alpha</text>
+<rect x="950" y="14" width="104" height="38" rx="8" fill="#252526" stroke="#3c3c3c"/>
+<text x="1002" y="39" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">Preview</text>
+<rect x="1066" y="14" width="52" height="38" rx="8" fill="#252526" stroke="#3c3c3c"/>
+<text x="1092" y="40" font-size="20" fill="#ffffff" text-anchor="middle">⚙</text>
+<rect y="64" width="58" height="582" fill="#252526"/>
+<g font-size="22" fill="#cccccc" text-anchor="middle">
+<text x="29" y="108">▦</text><text x="29" y="154">⌕</text><text x="29" y="200">▶</text><text x="29" y="246">◧</text><text x="29" y="292">⌫</text><text x="29" y="338">↩</text><text x="29" y="384">↪</text>
 </g>
-<rect y="52" width="205" height="594" fill="#0d1117" stroke="#21262d"/>
-<text x="16" y="84" font-size="12" font-weight="700" letter-spacing="2" fill="#8b949e">ESPLORA</text>
-<rect x="12" y="96" width="180" height="34" rx="8" fill="#161b22"/><text x="24" y="118" font-size="14" fill="#e6edf3">＋ Nuovo file .py</text>
-<text x="16" y="158" font-size="12" font-weight="700" letter-spacing="2" fill="#8b949e">SITO WEB</text>
-<rect x="12" y="170" width="180" height="34" rx="8" fill="#161b22"/><text x="24" y="192" font-size="13.5" fill="#e6edf3">🌐 Apri sito HTML/CSS/JS</text>
-<text x="16" y="232" font-size="12" font-weight="700" letter-spacing="2" fill="#8b949e">ESEMPI JES</text>
-<g font-size="14" fill="#c9d1d9">
-<text x="24" y="262">🐍 bianco_e_nero.py</text><text x="24" y="290">🐍 negativo.py</text><text x="24" y="318">🐍 solo_rosso.py</text><text x="24" y="346">🐍 luminosita.py</text>
+<rect x="58" y="64" width="642" height="582" fill="#102018"/>
+<g font-size="14" fill="#cccccc">
+<rect x="72" y="78" width="190" height="38" rx="8" fill="#1e1e1e"/><text x="88" y="102">🐍 rainbow_gradient.py</text>
+<rect x="272" y="78" width="150" height="38" rx="8" fill="#252526"/><text x="288" y="102">🌐 index.html</text>
+<rect x="432" y="78" width="130" height="38" rx="8" fill="#252526"/><text x="448" y="102">🐍 sudoku.py</text>
 </g>
-<text x="16" y="382" font-size="12" font-weight="700" letter-spacing="2" fill="#8b949e">FILE APERTI</text>
-<rect x="8" y="394" width="188" height="34" rx="8" fill="#1f3a5f"/>
-<g font-size="14" fill="#e6edf3">
-<text x="24" y="416">🌐 index.html</text><text x="24" y="452">🎨 style.css</text><text x="24" y="488">⚡ script.js</text><text x="24" y="524">🐍 bianco_e_nero.py</text>
-</g>
-<text x="16" y="566" font-size="12" fill="#8b949e">● arancione = da salvare</text>
-<text x="16" y="590" font-size="12" fill="#8b949e">Progetto .devpad riapribile</text>
-<rect x="205" y="52" width="565" height="40" fill="#010409"/>
-<rect x="212" y="56" width="150" height="36" rx="8" fill="#0d1117" stroke="#30363d"/>
-<g font-size="13.5" fill="#c9d1d9">
-<text x="226" y="79" fill="#e6edf3">🌐 index.html ×</text><text x="378" y="79">🎨 style.css</text><text x="486" y="79">⚡ script.js</text><text x="594" y="79">🐍 bianco_e_nero.py</text>
-</g>
-<g font-size="12.5" fill="#c9d1d9" text-anchor="middle">
-<rect x="216" y="100" width="86" height="28" rx="7" fill="#21262d" stroke="#30363d"/><text x="259" y="118">Rinomina</text>
-<rect x="310" y="100" width="76" height="28" rx="7" fill="#21262d" stroke="#30363d"/><text x="348" y="118">Duplica</text>
-<rect x="394" y="100" width="66" height="28" rx="7" fill="#21262d" stroke="#30363d"/><text x="427" y="118">Chiudi</text>
-</g>
-<text x="756" y="118" font-size="12.5" fill="#8b949e" text-anchor="end">17 righe</text>
-<g font-family="ui-monospace,Menlo,monospace" font-size="14.5" xml:space="preserve">
-<g fill="#6e7681" text-anchor="end"><text x="246" y="152">1</text><text x="246" y="178">2</text><text x="246" y="204">3</text><text x="246" y="230">4</text><text x="246" y="256">5</text><text x="246" y="282">6</text><text x="246" y="308">7</text><text x="246" y="334">8</text><text x="246" y="360">9</text><text x="246" y="386">10</text><text x="246" y="412">11</text><text x="246" y="438">12</text><text x="246" y="464">13</text></g>
-<g fill="#e6edf3">
-<text x="262" y="152"><tspan fill="#8b949e">&lt;!DOCTYPE html&gt;</tspan></text>
-<text x="262" y="178"><tspan fill="#7ee787">&lt;html</tspan> <tspan fill="#79c0ff">lang</tspan>=<tspan fill="#a5d6ff">"it"</tspan><tspan fill="#7ee787">&gt;</tspan></text>
-<text x="262" y="204"><tspan fill="#7ee787">&lt;head&gt;</tspan></text>
-<text x="262" y="230">  <tspan fill="#7ee787">&lt;title&gt;</tspan>Il mio sito<tspan fill="#7ee787">&lt;/title&gt;</tspan></text>
-<text x="262" y="256">  <tspan fill="#7ee787">&lt;link</tspan> <tspan fill="#79c0ff">rel</tspan>=<tspan fill="#a5d6ff">"stylesheet"</tspan> <tspan fill="#79c0ff">href</tspan>=<tspan fill="#a5d6ff">"style.css"</tspan><tspan fill="#7ee787">&gt;</tspan></text>
-<text x="262" y="282">  <tspan fill="#7ee787">&lt;script</tspan> <tspan fill="#79c0ff">src</tspan>=<tspan fill="#a5d6ff">"script.js"</tspan> <tspan fill="#79c0ff">defer</tspan><tspan fill="#7ee787">&gt;&lt;/script&gt;</tspan></text>
-<text x="262" y="308"><tspan fill="#7ee787">&lt;/head&gt;</tspan></text>
-<text x="262" y="334"><tspan fill="#7ee787">&lt;body&gt;</tspan></text>
-<text x="262" y="360">  <tspan fill="#7ee787">&lt;main</tspan> <tspan fill="#79c0ff">class</tspan>=<tspan fill="#a5d6ff">"card"</tspan><tspan fill="#7ee787">&gt;</tspan></text>
-<text x="262" y="386">    <tspan fill="#7ee787">&lt;h1&gt;</tspan>Ciao dal mio sito 👋<tspan fill="#7ee787">&lt;/h1&gt;</tspan></text>
-<text x="262" y="412">    <tspan fill="#7ee787">&lt;button</tspan> <tspan fill="#79c0ff">id</tspan>=<tspan fill="#a5d6ff">"saluta"</tspan><tspan fill="#7ee787">&gt;</tspan>Salutami<tspan fill="#7ee787">&lt;/button&gt;</tspan></text>
-<text x="262" y="438">  <tspan fill="#7ee787">&lt;/main&gt;</tspan></text>
-<text x="262" y="464"><tspan fill="#7ee787">&lt;/body&gt;</tspan></text>
+<g font-family="ui-monospace,Menlo,monospace" font-size="17" xml:space="preserve">
+<g fill="#6e7681" text-anchor="end"><text x="104" y="166">1</text><text x="104" y="196">2</text><text x="104" y="226">3</text><text x="104" y="256">4</text><text x="104" y="286">5</text><text x="104" y="316">6</text><text x="104" y="346">7</text><text x="104" y="376">8</text><text x="104" y="406">9</text><text x="104" y="436">10</text></g>
+<g fill="#d8ffe2">
+<text x="128" y="166">pic = makePicture(pickAFile())</text>
+<text x="128" y="196">w = getWidth(pic)</text>
+<text x="128" y="226">h = getHeight(pic)</text>
+<text x="128" y="286">for pixel in getPixels(pic):</text>
+<text x="128" y="316">    x = getX(pixel)</text>
+<text x="128" y="346">    y = getY(pixel)</text>
+<text x="128" y="376">    setRed(pixel, x * 255 // w)</text>
+<text x="128" y="406">    setGreen(pixel, y * 255 // h)</text>
+<text x="128" y="436">    setBlue(pixel, (x + y) * 255 // (w + h))</text>
 </g></g>
-<rect x="205" y="492" width="565" height="154" fill="#010409" stroke="#21262d"/>
-<g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#c9d1d9">
-<text x="220" y="522">DevPad pronto: modifica index.html, style.css o script.js,</text>
-<text x="220" y="546">l’anteprima live si aggiorna mentre scrivi.</text>
-<text x="220" y="578" fill="#7ee787">Anteprima aggiornata: index.html su localhost simulato.</text>
+<rect x="58" y="566" width="642" height="80" fill="#07150d"/>
+<text x="82" y="600" font-family="ui-monospace,Menlo,monospace" font-size="15" fill="#9fe8b1">Rainbow gradient</text>
+<text x="82" y="628" font-family="ui-monospace,Menlo,monospace" font-size="15" fill="#cccccc">Run completed.</text>
+<rect x="700" y="64" width="500" height="582" fill="#1e1e1e"/>
+<text x="726" y="100" font-size="13" font-weight="800" letter-spacing="2" fill="#8b949e">PREVIEW</text>
+<defs><linearGradient id="rainbow" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#00ff66"/><stop offset=".55" stop-color="#ff00aa"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+<rect x="726" y="124" width="448" height="390" rx="18" fill="url(#rainbow)"/>
+<g font-size="14" fill="#ffffff" text-anchor="middle">
+<rect x="726" y="538" width="132" height="40" rx="8" fill="#252526" stroke="#3c3c3c"/><text x="792" y="564">Upload photo</text>
+<rect x="872" y="538" width="150" height="40" rx="8" fill="#252526" stroke="#3c3c3c"/><text x="947" y="564">Download result</text>
+<rect x="1036" y="538" width="138" height="40" rx="8" fill="#252526" stroke="#3c3c3c"/><text x="1105" y="564">Demo photo</text>
 </g>
-<rect x="770" y="52" width="430" height="594" fill="#161b22" stroke="#21262d"/>
-<text x="786" y="84" font-size="12" font-weight="700" letter-spacing="2" fill="#8b949e">ANTEPRIMA</text>
-<rect x="1018" y="62" width="166" height="30" rx="8" fill="#0d1117" stroke="#30363d"/>
-<rect x="1022" y="66" width="78" height="22" rx="6" fill="#21262d"/>
-<text x="1061" y="81" font-size="12.5" fill="#e6edf3" text-anchor="middle">🌐 Sito</text>
-<text x="1142" y="81" font-size="12.5" fill="#8b949e" text-anchor="middle">Immagine</text>
-<rect x="786" y="100" width="398" height="34" rx="8" fill="#0d1117" stroke="#30363d"/>
-<circle cx="804" cy="117" r="5" fill="#3fb950"/>
-<text x="818" y="122" font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#8b949e">http://localhost:5500/index.html · live</text>
-<g font-size="13" fill="#e6edf3" text-anchor="middle">
-<rect x="786" y="144" width="76" height="32" rx="8" fill="#21262d" stroke="#30363d"/><text x="824" y="165">⏸ Pausa</text>
-<rect x="870" y="144" width="92" height="32" rx="8" fill="#21262d" stroke="#30363d"/><text x="916" y="165">⟳ Ricarica</text>
-<rect x="970" y="144" width="92" height="32" rx="8" fill="#21262d" stroke="#30363d"/><text x="1016" y="165">⛶ Espandi</text>
-<rect x="1070" y="144" width="114" height="32" rx="8" fill="#21262d" stroke="#30363d"/><text x="1127" y="165">⬇ Scarica sito</text>
-</g>
-<rect x="786" y="186" width="312" height="32" rx="8" fill="#0d1117" stroke="#30363d"/>
-<rect x="790" y="190" width="76" height="24" rx="6" fill="#21262d"/>
-<g font-size="12.5" text-anchor="middle">
-<text x="828" y="206" fill="#e6edf3">Intera</text><text x="922" y="206" fill="#8b949e">Tablet 768</text><text x="1036" y="206" fill="#8b949e">Telefono 390</text>
-</g>
-<rect x="786" y="228" width="398" height="262" rx="12" fill="url(#site)" stroke="#30363d"/>
-<rect x="826" y="262" width="318" height="194" rx="18" fill="#ffffff"/>
-<text x="852" y="294" font-size="11" font-weight="800" letter-spacing="2" fill="#0969da">DEVPAD · SITO WEB</text>
-<text x="852" y="330" font-size="29" font-weight="800" fill="#17202a">Ciao dal mio sito 👋</text>
-<text x="852" y="358" font-size="13.5" fill="#57606a">Modifica i tre tab: l’anteprima live</text>
-<text x="852" y="378" font-size="13.5" fill="#57606a">si aggiorna mentre scrivi.</text>
-<rect x="852" y="396" width="104" height="36" rx="18" fill="#0969da"/>
-<text x="904" y="419" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">Salutami</text>
-<rect x="786" y="502" width="398" height="112" rx="10" fill="#010409" stroke="#30363d"/>
-<text x="800" y="526" font-size="11.5" font-weight="700" letter-spacing="2" fill="#8b949e">CONSOLE DEL SITO</text>
-<g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="#c9d1d9">
-<text x="800" y="554" fill="#8b949e">› localhost:5500/index.html · aggiornata</text>
-<text x="800" y="580">› Sito DevPad pronto</text>
-</g>
-<rect y="646" width="1200" height="29" fill="#0b3d91"/>
-<text x="16" y="665" font-size="12.5" fill="#ffffff">✓ Salvato: index.html · bozza automatica attiva</text>
-<text x="1184" y="665" font-size="12.5" fill="#ffffff" text-anchor="end">HTML · Ctrl/Cmd+S salva file</text>
+<rect y="646" width="1200" height="29" fill="#007acc"/>
+<text x="18" y="666" font-size="13" fill="#ffffff">✓ Saved · Draft saved locally</text>
+<text x="1182" y="666" font-size="13" fill="#ffffff" text-anchor="end">Python / JES · Settings · Offline ready</text>
 </g>
 </svg>

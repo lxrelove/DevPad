@@ -2,10 +2,12 @@
 const $=id=>document.getElementById(id);
 const editor=$('editor'),output=$('output'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const EXAMPLES=[
-{name:'bianco_e_nero.py',content:'# — esempio JES: bianco e nero\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    media = (getRed(pixel) + getGreen(pixel) + getBlue(pixel)) // 3\n    setRed(pixel, media)\n    setGreen(pixel, media)\n    setBlue(pixel, media)\n\nshow(pic)\nprint("Fatto: immagine in bianco e nero")\n'},
-{name:'negativo.py',content:'# Esempio JES: negativo della foto\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, 255 - getRed(pixel))\n    setGreen(pixel, 255 - getGreen(pixel))\n    setBlue(pixel, 255 - getBlue(pixel))\n\nshow(pic)\nprint("Fatto: negativo")\n'},
-{name:'solo_rosso.py',content:'# Esempio JES: tieni solo il canale rosso\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setGreen(pixel, 0)\n    setBlue(pixel, 0)\n\nshow(pic)\nprint("Fatto: solo rosso")\n'},
-{name:'luminosita.py',content:'# Esempio JES: schiarisci la foto\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, min(255, getRed(pixel) + 45))\n    setGreen(pixel, min(255, getGreen(pixel) + 45))\n    setBlue(pixel, min(255, getBlue(pixel) + 45))\n\nshow(pic)\nprint("Fatto: foto piu luminosa")\n'}
+{name:'black_and_white.py',content:'# JES example: black and white\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    media = (getRed(pixel) + getGreen(pixel) + getBlue(pixel)) // 3\n    setRed(pixel, media)\n    setGreen(pixel, media)\n    setBlue(pixel, media)\n\nshow(pic)\nprint("Done: black and white image")\n'},
+{name:'negative.py',content:'# JES example: photo negative\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, 255 - getRed(pixel))\n    setGreen(pixel, 255 - getGreen(pixel))\n    setBlue(pixel, 255 - getBlue(pixel))\n\nshow(pic)\nprint("Done: negative image")\n'},
+{name:'red_only.py',content:'# JES example: keep only the red channel\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setGreen(pixel, 0)\n    setBlue(pixel, 0)\n\nshow(pic)\nprint("Done: red channel only")\n'},
+{name:'brighten.py',content:'# JES example: brighten the photo\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, min(255, getRed(pixel) + 45))\n    setGreen(pixel, min(255, getGreen(pixel) + 45))\n    setBlue(pixel, min(255, getBlue(pixel) + 45))\n\nshow(pic)\nprint("Done: brighter photo")\n'}
+,{name:'rainbow_gradient.py',content:'# JES example: rainbow gradient\npic = makePicture(pickAFile())\nw = getWidth(pic)\nh = getHeight(pic)\n\nfor pixel in getPixels(pic):\n    x = getX(pixel)\n    y = getY(pixel)\n    setRed(pixel, x * 255 // w)\n    setGreen(pixel, y * 255 // h)\n    setBlue(pixel, (x + y) * 255 // (w + h))\n\nshow(pic)\nprint("Rainbow gradient")\n'}
+,{name:'sudoku.py',content:'# Real Python example: solve a Sudoku\nboard = [\n    [5,3,0,0,7,0,0,0,0],\n    [6,0,0,1,9,5,0,0,0],\n    [0,9,8,0,0,0,0,6,0],\n    [8,0,0,0,6,0,0,0,3],\n    [4,0,0,8,0,3,0,0,1],\n    [7,0,0,0,2,0,0,0,6],\n    [0,6,0,0,0,0,2,8,0],\n    [0,0,0,4,1,9,0,0,5],\n    [0,0,0,0,8,0,0,7,9]\n]\n\ndef valid(row, col, num):\n    return (\n        num not in board[row]\n        and num not in [board[r][col] for r in range(9)]\n        and num not in [board[r][c] for r in range(row - row % 3, row - row % 3 + 3) for c in range(col - col % 3, col - col % 3 + 3)]\n    )\n\ndef solve():\n    for row in range(9):\n        for col in range(9):\n            if board[row][col] == 0:\n                for num in range(1, 10):\n                    if valid(row, col, num):\n                        board[row][col] = num\n                        if solve():\n                            return True\n                        board[row][col] = 0\n                return False\n    return True\n\nsolve()\nfor row in board:\n    print(row)\nprint("Sudoku solved")\n'}
 ];
 const SITE_FILES=[
 {name:'index.html',content:`<!DOCTYPE html>
@@ -53,16 +55,16 @@ button {
   background: #0969da; color: white; font: inherit; font-weight: 700; cursor: pointer;
 }
 button:hover { background: #0757ba; }
-#messaggio { min-height: 1.5em; color: #57606a; }
+#message { min-height: 1.5em; color: #57606a; }
 `},
-{name:'script.js',content:`const pulsante = document.getElementById("saluta");
-const messaggio = document.getElementById("messaggio");
-let saluti = 0;
+{name:'script.js',content:`const button = document.getElementById("greet");
+const message = document.getElementById("message");
+let greetings = 0;
 
-pulsante.addEventListener("click", function () {
-  saluti = saluti + 1;
-  message.textContent = "Hello! Greetings received: " + saluti;
-  console.log("Saluto numero " + saluti);
+button.addEventListener("click", function () {
+  greetings = greetings + 1;
+  message.textContent = "Hello! Greetings received: " + greetings;
+  console.log("Greeting number " + greetings);
 });
 
 console.log("DevPad site ready");
@@ -262,7 +264,7 @@ function openChosenFile(file){
       const f=addFile(cleanName(file.name)||'file.py',text,true);
       switchTo(f.id);autosave();renderChrome();log('File opened: '+f.name);
     }
-  }).catch(()=>{output.classList.add('error');output.textContent='Non riesco a leggere '+file.name;});
+  }).catch(()=>{output.classList.add('error');output.textContent='Could not read '+file.name+'. Try another file.';});
 }
 /* Find and replace */
 function toggleFind(showReplace){
@@ -333,7 +335,7 @@ $('photo').onchange=e=>{
     ctx.drawImage(img,0,0,canvas.width,canvas.height);rememberSource();
     URL.revokeObjectURL(img.src);log('Photo loaded: '+file.name+' ('+canvas.width+'×'+canvas.height+'). Edit and watch the live preview; press Run for Python/JES.');
   };
-  img.onerror=()=>{output.classList.add('error');output.textContent='Non riesco a caricare questa immagine.';};
+  img.onerror=()=>{output.classList.add('error');output.textContent='Could not load this image. Try a JPG or PNG photo.';};
   img.src=URL.createObjectURL(file);e.target.value='';
 };
 $('downloadBtn').onclick=()=>{canvas.toBlob(b=>{if(b)download('risultato-devpad.png',b);},'image/png');};
@@ -428,15 +430,15 @@ function execBlock(nodes,env){
       if(t==='return'||/^return\s/.test(t))throw{__devpadReturn:true,value:t==='return'?null:evalExpr(t.slice(6).trim(),env)};
       if(/^for\s/.test(t)){
         m=t.match(/^for\s+([A-Za-z_]\w*)\s+in\s+(.+):$/);
-        if(!m)throw new Error('for non valido: '+t);
+        if(!m)throw new Error('Invalid for loop: '+t);
         const got=blockAfter(nodes,i),items=evalExpr(m[2],env);
         for(const item of items){env[m[1]]=item;execBlock(got.block,env);}
         i=got.next;continue;
       }
       if(/^while\s/.test(t)){
-        m=t.match(/^while\s+(.+):$/);if(!m)throw new Error('while non valido: '+t);
+        m=t.match(/^while\s+(.+):$/);if(!m)throw new Error('Invalid while loop: '+t);
         const got=blockAfter(nodes,i);let guard=0;
-        while(evalExpr(m[1],env)){if(++guard>200000)throw new Error('while troppo lungo: fermato per sicurezza');execBlock(got.block,env);}
+        while(evalExpr(m[1],env)){if(++guard>200000)throw new Error('While loop ran too long and was stopped for safety');execBlock(got.block,env);}
         i=got.next;continue;
       }
       if(/^if\s/.test(t)){
@@ -450,7 +452,7 @@ function execBlock(nodes,env){
         for(const branch of branches){if(branch.cond===null||evalExpr(branch.cond,env)){execBlock(branch.block,env);break;}}
         i=j;continue;
       }
-      if(/^(elif|else)\b/.test(t))throw new Error('"'+t.split(' ')[0]+'" senza if prima');
+      if(/^(elif|else)\b/.test(t))throw new Error('"'+t.split(' ')[0]+'" without a matching if before it');
       m=t.match(/^([A-Za-z_]\w*)\s*(\+|-|\*|\/|%)?=\s*(.+)$/);
       if(m&&t.indexOf('==')<0){
         const value=evalExpr(m[3],env);
@@ -479,7 +481,7 @@ output.classList.remove('error');output.textContent='';
     log('✓ Run completato: '+f.name+' ('+nowTime()+')');
   }catch(e){
     output.classList.add('error');
-    output.textContent='Errore'+(e.__devpadLine?' alla riga '+e.__devpadLine:'')+' in '+f.name+': '+(e.message||e)+'\nControlla la riga indicata e riprova.';
+    output.textContent='Error'+(e.__devpadLine?' on line '+e.__devpadLine:'')+' in '+f.name+': '+(e.message||e)+'\nCheck that line, fix it, then press Run again.';
     if(e.__devpadLine){
       const lines=editor.value.split('\n');let pos=0;
       for(let k=0;k<e.__devpadLine-1&&k<lines.length;k++)pos+=lines[k].length+1;
@@ -610,7 +612,7 @@ $('menuBtn').onclick=()=>document.body.classList.toggle('showSide');
 $('resetBtn').onclick=async()=>{
   if(anyDirty()&&!(await showDialog({title:'Reset examples',message:'You have unsaved changes. Reset examples and lose them?',ok:'Reset'})))return;
   try{localStorage.removeItem('devpad-v3');localStorage.removeItem('devpad-v2');}catch(e){}
-  loadExamples();switchTo(activeId);autosave();renderChrome();log('Esempi e sito ripristinati.');
+  loadExamples();switchTo(activeId);autosave();renderChrome();log('Examples and website restored.');
 };
 /* Evidenziazione sintassi: none libreria esterna */
 function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}

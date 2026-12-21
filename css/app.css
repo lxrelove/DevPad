@@ -199,3 +199,12 @@ header{min-height:58px!important}
 header button{display:none!important}
 header #previewBtn,header button[title="Settings"]{display:inline-flex!important}
 header b{font-size:24px!important}
+
+/* v0.9.16 pre-beta */
+#examples,#siteBtn{display:block!important}
+aside h3:nth-of-type(2),aside h3:nth-of-type(3){display:block}
+#sidebarActions{display:grid;gap:6px;margin-bottom:14px}
+#sidebarActions .sidebarAction{display:block!important;width:100%;text-align:left}
+#activityBar button{font-size:17px}
+header #previewBtn{font-weight:700}
+.settingsCard p{line-height:1.45;margin:6px 0}

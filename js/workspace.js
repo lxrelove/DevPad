@@ -1,4 +1,4 @@
-/* DevPad v0.9.15 alpha — fondamenta workspace.
+/* DevPad v0.9.16 alpha — fondamenta workspace.
    Layer sopra l'app esistente: editor, Python/JES e anteprima restano quelli di v0.3.
    Formato .devpad v2 (progetto o workspace); import compatibile con v1 e v3. */
 (() => {
@@ -112,7 +112,7 @@ function renderWorkspace() {
     '<div class="ws-row"><button data-ws="new">＋ Project</button><button data-ws="rename" class="secondary">Rename</button><button data-ws="duplicate" class="secondary">Duplicate</button><button data-ws="delete" class="secondary">Delete</button></div>' +
     '<div class="ws-row"><button data-ws="newfile">＋ File</button><button data-ws="newfolder" class="secondary">＋ Folder</button></div>' +
     '<div class="ws-row"><button data-ws="zipout" class="secondary">Export ZIP</button><button data-ws="import" class="secondary">Import ZIP/.devpad</button><button data-ws="wsout" class="secondary">Save workspace</button></div>' +
-    '<div style="color:#8b949e;font-size:12px">v0.9.15 alpha · projects and folders stay on this device.</div>';
+    '<div style="color:#8b949e;font-size:12px">v0.9.16 alpha · projects and folders stay on this device.</div>';
   q('wsProject').onchange = e => activateProject(e.target.value);
   panel.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => wsAction(b.dataset.ws));
 }
@@ -303,7 +303,7 @@ async function importZip(file) {
   const buf = await file.arrayBuffer(), view = new DataView(buf), bytes = new Uint8Array(buf);
   let eocd = -1;
   for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new Error('ZIP non valido');
+  if (eocd < 0) throw new Error('Invalid ZIP file');
   const count = view.getUint16(eocd + 10, true); let p = view.getUint32(eocd + 16, true);
   const dec = new TextDecoder(), entries = [];
   for (let i = 0; i < count; i++) {
@@ -330,7 +330,7 @@ async function importZip(file) {
     if (e.method === 0) data = comp;
     else if (e.method === 8 && typeof DecompressionStream !== 'undefined')
       data = new Uint8Array(await new Response(new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-    else throw new Error('ZIP con compressione non supportata');
+    else throw new Error('ZIP compression is not supported yet');
     const ext = path.split('.').pop().toLowerCase();
     let content;
     if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
@@ -347,7 +347,7 @@ async function importZip(file) {
 async function importDevpad(file) {
   const data = JSON.parse(await file.text());
   const list = Array.isArray(data.projects) ? data.projects : data.project ? [data.project] : Array.isArray(data.files) ? [{ name: data.name || file.name.replace(/\.devpad$/i, ''), files: data.files }] : null;
-  if (!list) throw new Error('File .devpad non riconosciuto');
+  if (!list) throw new Error('This .devpad file was not recognised');
   const added = list.map((p, i) => { const np = normProject(p, 'Imported project ' + (i + 1)); np.id = uid(); np.files.forEach(f => f.id = uid()); np.open = np.files.slice(0, 1).map(f => f.id); np.activeFileId = np.open[0] || null; ws.projects.push(np); return np; });
   activateProject(added[0].id);
   toast('Importato .devpad v' + (data.version || 1) + ': ' + added.map(p => p.name).join(', '));
@@ -427,7 +427,7 @@ window.addEventListener('message', e => {
 
 /* ---------- Avvio v0.4 ---------- */
 loadWS(); syncGlobal();
-const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v0.9.15 alpha · workspace';
+const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v0.9.16 alpha · workspace';
 document.querySelectorAll('aside h3').forEach(h => { if (/file aperti/i.test(h.textContent)) h.textContent = 'Explorer'; });
 renderWorkspace();
 const input = q('openFile');
@@ -463,5 +463,5 @@ const p0 = proj();
 currentFolder = p0.activeFileId && fileById(p0.activeFileId) ? dirOf(fileById(p0.activeFileId).path) : '';
 if (p0.activeFileId) origSwitch(p0.activeFileId); else editor.value = '';
 renderChrome(); saveWS();
-log('DevPad v0.9.15 alpha — workspace with projects, folders and ZIP ready.');
+log('DevPad v0.9.16 alpha — workspace with projects, folders and ZIP ready.');
 })();

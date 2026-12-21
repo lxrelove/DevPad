@@ -11,7 +11,7 @@
   <label><input id="setWrap" type="checkbox"> Word wrap</label>
   <label><input id="setMinimap" type="checkbox"> Minimap</label>
   <label><input id="setLines" type="checkbox"> Line numbers</label>
-  <p>Quick guide: Explorer opens files, Preview shows website/image, Run executes Python/JES, Terminal accepts help/ls/cat/run/clear.</p><button id="settingsClose">Close</button></div>`;
+  <div><strong>Quick guide</strong><p>Explorer opens files and examples. Preview shows the website or image. Run executes Python/JES. Terminal accepts help, ls, cd, cat file, run and clear.</p><p><strong>Install on iPad:</strong> open DevPad in Safari, tap Share, then Add to Home Screen. After the first load, the editor, JES and website preview work offline. Real Python downloads its engine on first use, so run Sudoku once while online.</p></div><button id="settingsClose">Close</button></div>`;
   document.body.appendChild(panel);
   const apply=()=>{
     localStorage.setItem('devpad.settings',JSON.stringify(settings));
@@ -31,19 +31,33 @@
   sync();apply();
 })();
 
-(() => {
-  const btn=document.createElement('button');btn.textContent='Clear all';btn.className='secondary';btn.title='Clear current file';
-  btn.onclick=async()=>{const ed=document.getElementById('editor');if(!ed||!ed.value)return;if(!confirm('Clear all code in current file?'))return;ed.value='';ed.dispatchEvent(new Event('input',{bubbles:true}));ed.focus();};
-  document.querySelector('header')?.appendChild(btn);
-})();
 
 (() => {
-  const make=(label,cmd)=>{const btn=document.createElement('button');btn.textContent=label;btn.className='secondary';btn.onclick=()=>{document.getElementById('editor')?.focus();document.execCommand(cmd);};document.querySelector('header')?.appendChild(btn);};
-  make('Undo','undo');make('Redo','redo');
-})();
+  const header=document.querySelector('header');
+  const preview=document.createElement('button');
+  preview.id='previewBtn';preview.textContent='Preview';preview.className='secondary';
+  preview.onclick=()=>document.getElementById('activityPreview')?.click();
+  header?.appendChild(preview);
 
-(() => {
-  const btn=document.createElement('button');btn.textContent='Fullscreen';btn.className='secondary';
-  btn.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){alert('Fullscreen not available here');}};
-  document.querySelector('header')?.appendChild(btn);
+  const sidebar=document.getElementById('sidebar');
+  const actions=document.createElement('div');actions.id='sidebarActions';
+  actions.innerHTML='<h3>ACTIONS</h3>';
+  sidebar?.prepend(actions);
+  ['menuBtn','newBtn','openBtn','savePyBtn','saveProjectBtn','findBtn','helpBtn','runBtn'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.classList.add('sidebarAction');actions.appendChild(el);}
+  });
+
+  const bar=document.getElementById('activityBar');
+  const addActivity=(label,title,fn)=>{
+    const btn=document.createElement('button');btn.textContent=label;btn.title=title;btn.onclick=fn;bar?.appendChild(btn);return btn;
+  };
+  addActivity('⌫','Clear all code',()=>{
+    const ed=document.getElementById('editor');
+    if(!ed||!ed.value)return;
+    if(!confirm('Clear all code in the current file?'))return;
+    ed.value='';ed.dispatchEvent(new Event('input',{bubbles:true}));ed.focus();
+  });
+  addActivity('↩','Undo',()=>{document.getElementById('editor')?.focus();document.execCommand('undo');});
+  addActivity('↪','Redo',()=>{document.getElementById('editor')?.focus();document.execCommand('redo');});
 })();

@@ -32,7 +32,7 @@
       await pyodide.runPythonAsync(code);
       out.textContent = text || 'Python finished with no output.';
     } catch (e) {
-      out.textContent = 'Python error:\n' + String(e && e.message || e);
+      out.textContent = 'Python error:\n' + String(e && e.message || e) + '\nCheck the line shown above, fix it, then press Run again.';
     }
   };
   const runBtn = document.getElementById('runBtn');

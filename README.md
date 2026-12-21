@@ -6,23 +6,65 @@
 
 ![DevPad interface](docs/preview.svg)
 
-## What it is
+## What it does
 
 - **Workspace:** multiple projects, folders, Explorer, tabs, ZIP and `.devpad` import/export.
 - **Websites:** linked HTML, CSS and JavaScript tabs with simulated-localhost live preview.
-- **Python/JES:** image exercises in the browser with original/result preview.
-- **Editor:** themes, minimap, find and replace, keyboard shortcuts, autosave and session restore.
+- **Python/JES:** JES image exercises with original/result preview, plus real Python for programs such as the included Sudoku solver.
+- **Editor:** clean VS Code-style layout, minimal header, Settings, themes, minimap, word wrap, find and replace, terminal/console, autosave and session restore.
+- **Examples:** black and white, negative, red-only, brighten, rainbow gradient and Sudoku, ready from Explorer.
 
-## How it works
+## Install on iPad
 
-Open the demo, create or import a project, edit files in tabs, and watch the website or image preview update. Save a single file, export a ZIP, or export the whole workspace as `.devpad`. On iPad, use Safari → Share → Add to Home Screen for an app-like offline experience.
+1. Open the [live demo](https://lxrelove.github.io/DevPad/) in Safari.
+2. Tap **Share**.
+3. Tap **Add to Home Screen**.
+4. Open DevPad from its Home Screen icon.
+
+After the first load, the editor, JES images and website preview work offline. Real Python downloads its engine the first time it runs, so run the Sudoku example once while online if you want to prepare it.
+
+On desktop, open the demo in a modern browser. A downloadable desktop setup is planned for later.
+
+## Quick start
+
+- Tap **Explorer** in the left activity bar to open files, actions and examples.
+- Use **Preview** in the top bar to show or hide the website/image preview.
+- Use **Run** in Explorer or the activity bar to execute Python/JES.
+- Open **Settings** to change editor and terminal themes, font size, tab size, word wrap, minimap and line numbers.
+- Export a ZIP or `.devpad` project before clearing browser data: drafts are stored locally in the browser.
+
+## Known limits before the public beta
+
+- iPadOS does not allow a normal web page to use true fullscreen; fullscreen is reserved for video. The installed PWA can therefore still show a softened strip at the top.
+- Real Python needs one online first run to download its engine.
+- Phone layout stability and a downloadable desktop setup are future work.
+- A native iOS app is not planned at this stage.
+
+## Privacy
+
+Projects, drafts and settings stay in the browser on the device. DevPad does not require an account. Exported ZIP and `.devpad` files are created locally.
 
 ## Structure
 
 - `index.html` — interface
 - `css/app.css` — styles and themes
-- `js/core.js` — editor, Python/JES and website preview
+- `js/core.js` — editor, JES and website preview
 - `js/workspace.js` — projects, folders and Explorer
 - `js/zip.js` — ZIP and `.devpad` import/export
 - `js/boot.js` — startup and offline registration
-- `js/editor.js` — themes, minimap and shortcuts
+- `js/editor.js` — editor behaviour and shortcuts
+- `js/python.js` — real Python through Pyodide
+- `js/settings.js` — Settings, guide and minimal-header actions
+- `sw.js` — offline cache
+
+## Development check
+
+```sh
+./scripts/check.sh
+```
+
+Versions are published as GitHub releases. The public beta is planned after the pre-beta checklist and on-device testing are complete.
+
+## Licence
+
+A licence has not been chosen yet. Please do not redistribute DevPad until the licence is published with the public beta.
