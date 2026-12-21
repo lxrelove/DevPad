@@ -44,6 +44,8 @@ On desktop, open the demo in a modern browser. A downloadable desktop setup is p
 
 ## Demo video
 
+<video src="https://raw.githubusercontent.com/lxrelove/DevPad/main/docs/devpad-tiktok.mp4" controls width="360"></video>
+
 [Watch the DevPad demo video](docs/devpad-tiktok.mp4)
 
 ## Feedback
