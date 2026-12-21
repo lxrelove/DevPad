@@ -42,6 +42,10 @@ On desktop, open the demo in a modern browser. A downloadable desktop setup is p
 - Phone layout stability and a downloadable desktop setup are future work.
 - A native iOS app is not planned at this stage.
 
+## Demo video
+
+[Watch the DevPad demo video](docs/devpad-tiktok.mp4)
+
 ## Feedback
 
 Found a bug or missing a feature? [Open a GitHub issue](https://github.com/lxrelove/DevPad/issues/new/choose). Please include your device, browser, DevPad version and the steps to reproduce the problem.
