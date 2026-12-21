@@ -40,6 +40,10 @@ On desktop, open the demo in a modern browser. A downloadable desktop setup is p
 - Phone layout stability and a downloadable desktop setup are future work.
 - A native iOS app is not planned at this stage.
 
+## Feedback
+
+Found a bug or missing a feature? [Open a GitHub issue](https://github.com/lxrelove/DevPad/issues/new/choose). Please include your device, browser, DevPad version and the steps to reproduce the problem.
+
 ## Support DevPad
 
 DevPad is free during the public beta. Optional donations will help cover development time and future hosting for Pro features such as sync, cloud backup and AI error help. You can support development on [Ko-fi](https://ko-fi.com/lxrelove).

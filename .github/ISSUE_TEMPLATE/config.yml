@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Try DevPad
+    url: https://lxrelove.github.io/DevPad/
+    about: Open the free public beta
+  - name: Support development
+    url: https://ko-fi.com/lxrelove
+    about: Optional donations help fund DevPad and future open-source projects
