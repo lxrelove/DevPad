@@ -10,7 +10,7 @@
 
 ## Demo video
 
-<p align="center"><img src="docs/devpad-demo.gif" width="320" alt="DevPad demo"></p>
+<p align="center"><img src="docs/devpad-demo-horizontal.gif" width="720" alt="DevPad demo"></p>
 
 [Watch the DevPad demo video](docs/devpad-tiktok.mp4)
 
