@@ -42,7 +42,7 @@ On desktop, open the demo in a modern browser. A downloadable desktop setup is p
 
 ## Support DevPad
 
-DevPad is free during the public beta. Optional donations will help cover development time and future hosting for Pro features such as sync, cloud backup and AI error help. The donation link will be added here and in Settings as soon as the support page is ready.
+DevPad is free during the public beta. Optional donations will help cover development time and future hosting for Pro features such as sync, cloud backup and AI error help. You can support development on [Ko-fi](https://ko-fi.com/lxrelove).
 
 ## Privacy
 

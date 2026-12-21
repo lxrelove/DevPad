@@ -11,7 +11,7 @@
   <label><input id="setWrap" type="checkbox"> Word wrap</label>
   <label><input id="setMinimap" type="checkbox"> Minimap</label>
   <label><input id="setLines" type="checkbox"> Line numbers</label>
-  <div><strong>Quick guide</strong><p>Explorer opens files and examples. Preview shows the website or image. Run executes Python/JES. Terminal accepts help, ls, cd, cat file, run and clear.</p><p><strong>Install on iPad:</strong> open DevPad in Safari, tap Share, then Add to Home Screen. After the first load, the editor, JES and website preview work offline. Real Python downloads its engine on first use, so run Sudoku once while online.</p></div><div><strong>Support DevPad</strong><p>DevPad is free in public beta. Optional donations and a future Pro plan will support development. Donation link coming soon.</p></div><button id="settingsClose">Close</button></div>`;
+  <div><strong>Quick guide</strong><p>Explorer opens files and examples. Preview shows the website or image. Run executes Python/JES. Terminal accepts help, ls, cd, cat file, run and clear.</p><p><strong>Install on iPad:</strong> open DevPad in Safari, tap Share, then Add to Home Screen. After the first load, the editor, JES and website preview work offline. Real Python downloads its engine on first use, so run Sudoku once while online.</p></div><div><strong>Support DevPad</strong><p>DevPad is free in public beta. Optional donations and a future Pro plan will support development. <a href="https://ko-fi.com/lxrelove" target="_blank" rel="noopener">Support on Ko-fi</a>.</p></div><button id="settingsClose">Close</button></div>`;
   document.body.appendChild(panel);
   const apply=()=>{
     localStorage.setItem('devpad.settings',JSON.stringify(settings));
