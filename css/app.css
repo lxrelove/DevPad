@@ -173,7 +173,7 @@ body.terminalOpen #output{height:180px!important;max-height:180px!important}
 
 #settingsPanel{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;place-items:center}
 #settingsPanel.open{display:grid}
-.settingsCard{background:#252526;color:#fff;width:min(420px,92vw);border-radius:12px;padding:20px;display:grid;gap:14px}
+.settingsCard{background:#252526;color:#fff;width:min(420px,92vw);max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:12px;padding:20px;display:grid;gap:14px}
 .settingsCard label{display:flex;justify-content:space-between;gap:12px;align-items:center}
 html[data-theme=light] section,html[data-theme=light] #editorBox{background:#fff;color:#111}
 html[data-theme=midnight] section{background:#0b1026}
@@ -209,4 +209,4 @@ aside h3:nth-of-type(2),aside h3:nth-of-type(3){display:block}
 header #previewBtn{font-weight:700}
 .settingsCard p{line-height:1.45;margin:6px 0}
 
-.brandLogo{width:34px;height:34px;border-radius:9px;vertical-align:-8px;margin-right:10px;object-fit:cover}
+.brandLogo{width:44px;height:44px;border-radius:12px;vertical-align:-14px;margin-right:12px;object-fit:cover;box-shadow:0 4px 18px rgba(0,180,255,.35)}
