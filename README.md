@@ -40,6 +40,10 @@ On desktop, open the demo in a modern browser. A downloadable desktop setup is p
 - Phone layout stability and a downloadable desktop setup are future work.
 - A native iOS app is not planned at this stage.
 
+## Support DevPad
+
+DevPad is free during the public beta. Optional donations will help cover development time and future hosting for Pro features such as sync, cloud backup and AI error help. The donation link will be added here and in Settings as soon as the support page is ready.
+
 ## Privacy
 
 Projects, drafts and settings stay in the browser on the device. DevPad does not require an account. Exported ZIP and `.devpad` files are created locally.
@@ -63,8 +67,8 @@ Projects, drafts and settings stay in the browser on the device. DevPad does not
 ./scripts/check.sh
 ```
 
-Versions are published as GitHub releases. The public beta is planned after the pre-beta checklist and on-device testing are complete.
+Versions are published as GitHub releases. This is the first public beta: feedback and bug reports are welcome through GitHub Issues.
 
 ## Licence
 
-A licence has not been chosen yet. Please do not redistribute DevPad until the licence is published with the public beta.
+DevPad is free to use in the public beta. The source code is **all rights reserved**: please do not copy, redistribute or sell it without written permission. See [LICENSE](LICENSE).
