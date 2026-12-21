@@ -2,7 +2,7 @@
 
 <p align="center"><img src="docs/logo.png" width="160" alt="DevPad logo"></p>
 
-**DevPad is a VS Code-style editor for iPad.** It runs in the browser, installs to the Home Screen, works offline after the first load, and keeps projects on the device.
+**DevPad is a VS Code-style editor built for iPad and every kind of tablet.** It also works on desktop and the web, installs to the Home Screen, works offline after the first load, and keeps projects on the device. Phone support is improving.
 
 [Open the live demo](https://lxrelove.github.io/DevPad/) · [Roadmap](https://github.com/users/lxrelove/projects/1) · [Releases](https://github.com/lxrelove/DevPad/releases)
 
