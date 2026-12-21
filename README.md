@@ -19,6 +19,7 @@
 - **Workspace:** multiple projects, folders, Explorer, tabs, ZIP and `.devpad` import/export.
 - **Websites:** linked HTML, CSS and JavaScript tabs with simulated-localhost live preview.
 - **Python/JES:** JES image exercises with original/result preview, plus real Python for programs such as the included Sudoku solver.
+- **DevPad Projects folder:** projects are mirrored automatically into a private `DevPad Projects` folder in browser storage. On desktop Chrome/Edge, Command Palette can also choose a real folder to sync. On iPad, use Export ZIP/.devpad to copy projects to Files/iCloud.
 - **Command Palette:** press `Ctrl/Cmd+K` or `Ctrl/Cmd+Shift+P` to run commands, open files and search text across the whole project.
 - **Editor:** clean VS Code-style layout, minimal header, Settings, themes, minimap, word wrap, find and replace, terminal/console, autosave and session restore.
 - **Examples:** black and white, negative, red-only, brighten, rainbow gradient and Sudoku, ready from Explorer.

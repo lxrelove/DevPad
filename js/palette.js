@@ -17,6 +17,8 @@
     ['Toggle Preview','View',()=>document.getElementById('previewBtn')?.click()],
     ['Open Settings','Preferences',()=>document.querySelector('button[title="Settings"]')?.click()],
     ['Keyboard shortcuts','Help',()=>document.getElementById('help')?.classList.add('open')],
+    ['Sync DevPad Projects folder','File',()=>window.syncDevPadProjects&&window.syncDevPadProjects()],
+    ['Choose real projects folder','File',()=>window.chooseDevPadProjectsFolder&&window.chooseDevPadProjectsFolder()],
     ['Send feedback','Help',()=>window.open('https://github.com/lxrelove/DevPad/issues/new/choose','_blank')],
   ].map(([title,group,run])=>({title,group,run,kind:'command'}));
   function search(q){
