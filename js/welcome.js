@@ -2,7 +2,7 @@
   const KEY='devpad.workspace.v2',FLAG='devpad.welcome.v1';
   const content=`# Welcome to DevPad 👋
 
-DevPad is a free, open-source code editor for any tablet, desktop and the web.
+DevPad is a free, open-source code editor for iPad, other tablets, desktop and the web.
 
 ## Start here
 - Press Ctrl/Cmd+K to open the Command Palette
