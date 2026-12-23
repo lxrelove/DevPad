@@ -23,9 +23,9 @@ Autocomplete, previously planned as v1.3, moves to the next release so this reva
 
 ## Demo video
 
-<p align="center"><img src="docs/devpad-demo-horizontal.gif" width="720" alt="DevPad v1.3 demo"></p>
+<p align="center"><a href="docs/devpad-demo.mp4"><img src="docs/devpad-demo-poster.jpg" width="960" alt="Watch the DevPad demo video"></a></p>
 
-[Watch the DevPad demo video](docs/devpad-tiktok.mp4)
+<p align="center"><a href="docs/devpad-demo.mp4"><strong>Watch the 10-second DevPad demo video</strong></a></p>
 
 ## What it does
 
