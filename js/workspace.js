@@ -1,4 +1,4 @@
-/* DevPad v1.3.0 beta — fondamenta workspace.
+/* DevPad v1.3.1 beta — fondamenta workspace.
    Layer sopra l'app esistente: editor, Python/JES e anteprima restano quelli di v0.3.
    Formato .devpad v2 (progetto o workspace); import compatibile con v1 e v3. */
 (() => {
@@ -175,7 +175,7 @@ function renderWorkspace() {
     '<div class="exp-drawer">' +
     '<div class="ws-row"><button data-ws="new">＋ Project</button><button data-ws="rename" class="secondary">Rename</button><button data-ws="duplicate" class="secondary">Duplicate</button><button data-ws="delete" class="secondary">Delete</button></div>' +
     '<div class="ws-row"><button data-ws="zipout" class="secondary">Export ZIP</button><button data-ws="import" class="secondary">Import ZIP/.devpad</button><button data-ws="wsout" class="secondary">Save workspace</button></div>' +
-    '<div class="exp-note">v1.3.0 beta · projects and folders stay on this device.</div></div>';
+    '<div class="exp-note">v1.3.1 beta · projects and folders stay on this device.</div></div>';
   if (wasOpen) panel.classList.add('drawerOpen');
   q('wsProject').onchange = e => activateProject(e.target.value);
   const menu = q('expMenu'); if (menu) menu.onclick = () => panel.classList.toggle('drawerOpen');
@@ -506,7 +506,7 @@ window.addEventListener('message', e => {
 
 /* ---------- Avvio v0.4 ---------- */
 loadWS(); syncGlobal();
-const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v1.3.0 beta · workspace';
+const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v1.3.1 beta · workspace';
 document.querySelectorAll('aside h3').forEach(h => { if (/file aperti/i.test(h.textContent)) h.textContent = 'Explorer'; });
 renderWorkspace();
 const input = q('openFile');
@@ -543,5 +543,5 @@ const p0 = proj();
 currentFolder = p0.activeFileId && fileById(p0.activeFileId) ? dirOf(fileById(p0.activeFileId).path) : '';
 if (p0.activeFileId) origSwitch(p0.activeFileId); else editor.value = '';
 renderChrome(); saveWS();
-log('DevPad v1.3.0 beta — workspace with projects, folders and ZIP ready.');
+log('DevPad v1.3.1 beta — workspace with projects, folders and ZIP ready.');
 })();
