@@ -6,9 +6,9 @@
 
 [Open the live demo](https://lxrelove.github.io/DevPad/) · [Roadmap](https://github.com/users/lxrelove/projects/1) · [Releases](https://github.com/lxrelove/DevPad/releases)
 
-![DevPad interface](docs/preview.svg)
+![DevPad v1.3 interface](docs/devpad-interface.png)
 
-## v1.3.0-beta — interface revamp
+## v1.3.1-beta — interface revamp
 
 DevPad just got a full interface revamp, rebuilt for a 1:1 VS Code experience on iPad and every tablet:
 
@@ -23,7 +23,7 @@ Autocomplete, previously planned as v1.3, moves to the next release so this reva
 
 ## Demo video
 
-<p align="center"><img src="docs/devpad-demo-horizontal.gif" width="720" alt="DevPad demo"></p>
+<p align="center"><img src="docs/devpad-demo-horizontal.gif" width="720" alt="DevPad v1.3 demo"></p>
 
 [Watch the DevPad demo video](docs/devpad-tiktok.mp4)
 
