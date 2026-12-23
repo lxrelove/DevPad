@@ -8,6 +8,19 @@
 
 ![DevPad interface](docs/preview.svg)
 
+## v1.3.0-beta — interface revamp
+
+DevPad just got a full interface revamp, rebuilt for a 1:1 VS Code experience on iPad and every tablet:
+
+- **Activity bar + Explorer:** the familiar VS Code left rail, with a toggleable Explorer, file-type icons, OUTLINE and TIMELINE sections.
+- **Floating Command Palette:** centred, glowing, exactly where your fingers expect it.
+- **Empty start:** DevPad opens clean, with the logo and a **New file** button. Examples live in Explorer → EXAMPLES, never pre-opened.
+- **Preview in the layout:** the website/image preview takes real space and shrinks the editor instead of covering your project, in fullscreen and in split view alike.
+- **Themes and preview size:** four background themes (Video Black, VS Code Dark, Midnight Blue, Light) and a Large/Small preview setting.
+- **Faithful sessions:** close everything and DevPad reopens empty; leave a file open and it is still there.
+
+Autocomplete, previously planned as v1.3, moves to the next release so this revamp could ship first.
+
 ## Demo video
 
 <p align="center"><img src="docs/devpad-demo-horizontal.gif" width="720" alt="DevPad demo"></p>
@@ -19,7 +32,7 @@
 - **Workspace:** multiple projects, folders, Explorer, tabs, ZIP and `.devpad` import/export.
 - **Websites:** linked HTML, CSS and JavaScript tabs with simulated-localhost live preview.
 - **Python/JES:** JES image exercises with original/result preview, plus real Python for programs such as the included Sudoku solver.
-- **Welcome tab:** DevPad opens with one clean `Welcome.md` tab and a short guide. Other files stay safely in Explorer.
+- **Empty start:** DevPad opens with no file open, just the logo and a **New file** button. `Welcome.md` and the examples wait in Explorer → EXAMPLES.
 - **DevPad Projects folder:** projects are mirrored automatically into a private `DevPad Projects` folder in browser storage. On desktop Chrome/Edge, Command Palette can also choose a real folder to sync. On iPad, use Export ZIP/.devpad to copy projects to Files/iCloud.
 - **Command Palette:** press `Ctrl/Cmd+K` or `Ctrl/Cmd+Shift+P` to run commands, open files and search text across the whole project.
 - **Editor:** clean VS Code-style layout, minimal header, Settings, themes, minimap, word wrap, find and replace, terminal/console, autosave and session restore.
@@ -66,7 +79,8 @@ Projects, drafts and settings stay in the browser on the device. DevPad does not
 ## Structure
 
 - `index.html` — interface
-- `css/app.css` — styles and themes
+- `css/app.css` — base styles
+- `css/revamp.css` — v1.3 interface revamp
 - `js/core.js` — editor, JES and website preview
 - `js/workspace.js` — projects, folders and Explorer
 - `js/zip.js` — ZIP and `.devpad` import/export
