@@ -1,4 +1,4 @@
-/* DevPad v1.2.1 beta — fondamenta workspace.
+/* DevPad v1.3.0 beta — fondamenta workspace.
    Layer sopra l'app esistente: editor, Python/JES e anteprima restano quelli di v0.3.
    Formato .devpad v2 (progetto o workspace); import compatibile con v1 e v3. */
 (() => {
@@ -31,22 +31,24 @@ function normProject(p, fallback) {
   const seen = new Set();
   for (const f of files) { let path = f.path, n = 2; while (seen.has(path.toLowerCase())) { const d = dirOf(f.path), b = base(f.path), i = b.lastIndexOf('.'); path = (d ? d + '/' : '') + (i > 0 ? b.slice(0, i) + '-' + n + b.slice(i) : b + '-' + n); n++; } f.path = f.name = path; seen.add(path.toLowerCase()); }
   const folders = [...new Set((Array.isArray(p.folders) ? p.folders : []).map(cleanPath).filter(Boolean))];
-  let open = (Array.isArray(p.open) ? p.open : files.map(f => f.id)).filter(id => files.some(f => f.id === id));
-  let activeFileId = files.some(f => f.id === p.activeFileId) ? p.activeFileId : (open[0] || null);
-  if (activeFileId && !open.includes(activeFileId)) open.push(activeFileId);
+  /* open=[] e uno stato valido (stato vuoto) e va rispettato: mai riaprire
+     file di default ne resuscitare activeFileId dentro open. Senza campo open
+     (formati vecchi/import) si parte chiusi, i file restano in Explorer. */
+  let open = (Array.isArray(p.open) ? p.open : []).filter(id => files.some(f => f.id === id));
+  let activeFileId = open.includes(p.activeFileId) ? p.activeFileId : (open[0] || null);
   return { id: p.id || uid(), name: String(p.name || fallback || 'Project'), files, folders, open, activeFileId };
 }
-function template(kind, name) {
-  if (kind === 'python') return normProject({ name, files: [
+function template(kind, name) { const done = pr => { if (pr.files.length) { pr.open = [pr.files[0].id]; pr.activeFileId = pr.files[0].id; } return pr; };
+  if (kind === 'python') return done(normProject({ name, files: [
     { path: 'main.py', content: "# " + name + "\nprint('Hello from DevPad!')\n" },
     { path: 'esercizi/immagini.py', content: "# Esercizi JES: apri un esempio dalla barra laterale.\n" }
-  ]});
+  ]}));
   if (kind === 'empty') return normProject({ name, files: [], open: [], activeFileId: null });
-  return normProject({ name, files: [
+  return done(normProject({ name, files: [
     { path: 'index.html', content: '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + name + '</title>\n<link rel="stylesheet" href="css/style.css">\n</head>\n<body>\n<h1>' + name + '</h1>\n<p>Edit index.html, css/style.css and js/app.js.</p>\n<button id="btn">Tap</button>\n<script src="js/app.js" defer><\/script>\n</body>\n</html>\n' },
     { path: 'css/style.css', content: 'body{font-family:system-ui,sans-serif;margin:40px;background:#0d1117;color:#e6edf3}button{padding:10px 16px;border-radius:10px;border:0;background:#238636;color:#fff}\n' },
     { path: 'js/app.js', content: "document.getElementById('btn').onclick = () => alert('It works!');\nconsole.log('Live site ready');\n" }
-  ]});
+  ]}));
 }
 function syncGlobal() { const p = proj(); p.files.forEach(f => f.name = f.path); files = p.files; activeId = p.activeFileId; }
 function saveWS() {
@@ -56,17 +58,76 @@ function saveWS() {
     const s = q('saveState'); if (s) s.textContent = 'Saved ✓';
   } catch (e) { toast('Save failed: storage full'); }
 }
+
+/* ---------- Migrazione stato vuoto v2 (una volta sola) ----------
+   Se la sessione salvata contiene solo file di esempio/default mai modificati
+   (Welcome, esempi JES, sito index/style/script), chiudi tutte le tab e mostra
+   lo stato vuoto. Se c'e anche un solo file creato/modificato dall'utente o
+   una cartella sua, la sessione non si tocca. I file restano in Explorer. */
+const EMPTY_START_FLAG = 'devpad.emptyStart.v3';
+function defaultExampleContents() {
+  const map = new Map();
+  const add = (name, content) => { if (!map.has(name)) map.set(name, new Set()); map.get(name).add(String(content)); };
+  if (typeof EXAMPLES !== 'undefined') EXAMPLES.forEach(f => add(f.name, f.content));
+  if (typeof SITE_FILES !== 'undefined') SITE_FILES.forEach(f => add(f.name, f.content));
+  add('Welcome.md', `# Welcome to DevPad 👋
+
+DevPad is a free, open-source, VS Code-style editor built for iPad and every kind of tablet. It also works on desktop and the web; phone support is improving.
+
+## Start here
+- Tap **New file** on the empty screen, or press Ctrl/Cmd+K for the Command Palette
+- Open **Explorer** (top icon in the left bar) to see projects, files and EXAMPLES
+- Open **Preview** (split-screen icon in the left bar) to see your website or JES image on the right
+- Run Python and JES image examples from EXAMPLES
+- Build websites with HTML, CSS and JavaScript
+- Projects save automatically in DevPad Projects
+
+## Shortcuts
+- Ctrl/Cmd+S — Save
+- Ctrl/Cmd+F — Find
+- Ctrl/Cmd+B — Explorer
+- Ctrl/Cmd+K — Command Palette and global search
+`);
+  return map;
+}
+function isUnmodifiedDefaultFile(f, defaults) {
+  const path = cleanPath(f.path || f.name || '');
+  return defaults.has(path) && defaults.get(path).has(String(f.content ?? ''));
+}
+function migrateEmptyStartOnce(projects) {
+  try {
+    if (localStorage.getItem(EMPTY_START_FLAG)) return false;
+    localStorage.setItem(EMPTY_START_FLAG, '1');
+    const defaults = defaultExampleContents();
+    const allFiles = projects.flatMap(pr => Array.isArray(pr.files) ? pr.files : []);
+    /* v3: anche se un esempio e stato toccato in prova, se tutti i file sono
+       nomi di esempio/default noti e non ci sono cartelle utente, e la vecchia
+       sessione esempi: chiudi le tab una volta (i file restano in Explorer). */
+    const hasUserWork = allFiles.some(f => !defaults.has(cleanPath(f.path || f.name || ''))) ||
+      projects.some(pr => Array.isArray(pr.folders) && pr.folders.length);
+    if (hasUserWork || !allFiles.length) return false;
+    let changed = false;
+    projects.forEach(pr => {
+      if ((Array.isArray(pr.open) && pr.open.length) || pr.activeFileId) changed = true;
+      pr.open = []; pr.activeFileId = null;
+    });
+    return changed;
+  } catch (e) { return false; }
+}
+
 function loadWS() {
   try {
     const d = JSON.parse(localStorage.getItem(WS_KEY) || 'null');
     if (d && Array.isArray(d.projects) && d.projects.length) {
       ws = { activeProjectId: d.activeProjectId, projects: d.projects.map((p, i) => normProject(p, 'Project ' + (i + 1))) };
       if (!ws.projects.some(p => p.id === ws.activeProjectId)) ws.activeProjectId = ws.projects[0].id;
+      migrateEmptyStartOnce(ws.projects);
       return;
     }
   } catch (e) {}
-  const first = normProject({ name: 'My project', files: files.map(f => ({ id: f.id, path: f.name, content: f.content })), activeFileId: activeId });
+  const first = normProject({ name: 'My project', files: files.map(f => ({ id: f.id, path: f.name, content: f.content })), open: [], activeFileId: null });
   ws = { activeProjectId: first.id, projects: [first] };
+  migrateEmptyStartOnce(ws.projects);
 }
 function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const safeName = s => String(s || 'devpad').replace(/[^a-z0-9à-ÿ _-]+/gi, '').trim().replace(/\s+/g, '-') || 'devpad';
@@ -81,11 +142,12 @@ function treeHTML() {
     let h = '';
     for (const name of [...node.folders.keys()].sort((a, b) => a.localeCompare(b))) {
       const path = prefix ? prefix + '/' + name : name, closed = collapsed.has(path);
-      h += '<button class="ws-item" data-folder="' + escapeHtml(path) + '" style="padding-left:' + (6 + depth * 14) + 'px">' + (closed ? '▸' : '▾') + ' 📁 ' + escapeHtml(name) + '</button>';
+      h += '<button class="ws-item ws-folder" data-folder="' + escapeHtml(path) + '" style="padding-left:' + (6 + depth * 14) + 'px"><span class="chev">' + (closed ? '›' : '⌄') + '</span><span class="folderIco"></span>' + escapeHtml(name) + '</button>';
       if (!closed) h += render(node.folders.get(name), path, depth + 1);
     }
-    for (const f of node.files.slice().sort((a, b) => a.path.localeCompare(b.path)))
-      h += '<button class="ws-item' + (f.id === proj().activeFileId ? ' active' : '') + '" data-file="' + f.id + '" title="' + escapeHtml(f.path) + '" style="padding-left:' + (22 + depth * 14) + 'px">' + (f.path.endsWith('.py') ? '🐍' : f.path.endsWith('.html') ? '🌐' : f.path.endsWith('.css') ? '🎨' : f.path.endsWith('.js') ? '⚡' : '📄') + ' ' + escapeHtml(base(f.path)) + '</button>';
+    for (const f of node.files.slice().sort((a, b) => a.path.localeCompare(b.path))) {
+      const ext=(base(f.path).split('.').pop()||'').toLowerCase(); h += '<button class="ws-item' + (f.id === proj().activeFileId ? ' active' : '') + '" data-file="' + f.id + '" title="' + escapeHtml(f.path) + '" style="padding-left:' + (26 + depth * 14) + 'px"><span class="fileIco ico-' + ext + '">' + (ext==='md'?'◆':ext==='py'?'Py':ext==='html'?'&lt;&gt;':ext==='css'?'#':ext==='js'?'JS':'▤') + '</span>' + escapeHtml(base(f.path)) + '</button>';
+    }
     return h;
   };
   return render(root, '', 0) || '<div style="color:#8b949e;padding:6px">No files. Create the first file.</div>';
@@ -95,25 +157,28 @@ function renderCrumb() {
   if (!el) { el = document.createElement('div'); el.id = 'wsCrumb'; el.className = 'ws-crumb'; const bar = q('fileBar'); if (bar && bar.parentNode) bar.parentNode.insertBefore(el, bar); }
   const f = fileById(proj().activeFileId);
   const parts = f ? f.path.split('/') : [];
-  let h = '<button data-crumb="">🗂 ' + escapeHtml(proj().name) + '</button>';
+  let h = '<button data-crumb="">' + escapeHtml(proj().name) + '</button>';
   parts.forEach((part, i) => {
     h += '<span>›</span>';
-    if (i < parts.length - 1) h += '<button data-crumb="' + escapeHtml(parts.slice(0, i + 1).join('/')) + '">📁 ' + escapeHtml(part) + '</button>';
+    if (i < parts.length - 1) h += '<button data-crumb="' + escapeHtml(parts.slice(0, i + 1).join('/')) + '">' + escapeHtml(part) + '</button>';
     else h += '<span style="color:#e6edf3">' + escapeHtml(part) + '</span>';
   });
-  if (!f) h += '<span>› none scheda aperta</span>';
+  if (!f) h += '<span>› no file open</span>';
   el.innerHTML = h;
 }
 function renderWorkspace() {
   let panel = q('wsPanel');
   if (!panel) { panel = document.createElement('section'); panel.id = 'wsPanel'; panel.className = 'ws-panel'; const side = q('sidebar'); if (side) side.insertBefore(panel, side.firstChild); }
-  panel.innerHTML = '<h3>Workspace</h3>' +
-    '<select id="wsProject" aria-label="Active project">' + ws.projects.map(p => '<option value="' + p.id + '"' + (p.id === ws.activeProjectId ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>').join('') + '</select>' +
+  const wasOpen = panel.classList.contains('drawerOpen');
+  panel.innerHTML = '<div class="exp-head"><span>EXPLORER</span><span class="exp-head-icons"><button data-ws="newfile" title="New File">🗎＋</button><button data-ws="newfolder" title="New Folder">🗀＋</button><button id="expMenu" title="Views and More Actions">···</button></span></div>' +
+    '<div class="exp-project"><span class="chev">⌄</span><span class="folderIco"></span><select id="wsProject" aria-label="Active project">' + ws.projects.map(p => '<option value="' + p.id + '"' + (p.id === ws.activeProjectId ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>').join('') + '</select></div>' +
+    '<div class="exp-drawer">' +
     '<div class="ws-row"><button data-ws="new">＋ Project</button><button data-ws="rename" class="secondary">Rename</button><button data-ws="duplicate" class="secondary">Duplicate</button><button data-ws="delete" class="secondary">Delete</button></div>' +
-    '<div class="ws-row"><button data-ws="newfile">＋ File</button><button data-ws="newfolder" class="secondary">＋ Folder</button></div>' +
     '<div class="ws-row"><button data-ws="zipout" class="secondary">Export ZIP</button><button data-ws="import" class="secondary">Import ZIP/.devpad</button><button data-ws="wsout" class="secondary">Save workspace</button></div>' +
-    '<div style="color:#8b949e;font-size:12px">v1.2.1 beta · projects and folders stay on this device.</div>';
+    '<div class="exp-note">v1.3.0 beta · projects and folders stay on this device.</div></div>';
+  if (wasOpen) panel.classList.add('drawerOpen');
   q('wsProject').onchange = e => activateProject(e.target.value);
+  const menu = q('expMenu'); if (menu) menu.onclick = () => panel.classList.toggle('drawerOpen');
   panel.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => wsAction(b.dataset.ws));
 }
 renderChrome = function () {
@@ -122,8 +187,9 @@ renderChrome = function () {
   const p = proj();
   const tabs = q('tabs');
   if (tabs) tabs.innerHTML = p.open.map(id => fileById(id)).filter(Boolean).map(f =>
-    '<span class="ws-tab' + (f.id === p.activeFileId ? ' active' : '') + '" data-tab="' + f.id + '" title="' + escapeHtml(f.path) + '">' + escapeHtml(base(f.path)) + (dirOf(f.path) ? ' <small>' + escapeHtml(dirOf(f.path)) + '</small>' : '') + '<span class="x" data-close="' + f.id + '" title="Close tab (file remains)">×</span></span>').join('') +
-    '<button class="secondary small" data-newtab="1" title="New file">＋</button>';
+    '<span class="ws-tab' + (f.id === p.activeFileId ? ' active' : '') + '" data-tab="' + f.id + '" title="' + escapeHtml(f.path) + '"><span class="fileIco ico-' + (base(f.path).split('.').pop()||'').toLowerCase() + '">' + ((base(f.path).split('.').pop()||'').toLowerCase()==='md'?'◆':(base(f.path).split('.').pop()||'').toLowerCase()==='py'?'Py':(base(f.path).split('.').pop()||'').toLowerCase()==='html'?'&lt;&gt;':(base(f.path).split('.').pop()||'').toLowerCase()==='css'?'#':(base(f.path).split('.').pop()||'').toLowerCase()==='js'?'JS':'▤') + '</span>' + escapeHtml(base(f.path)) + (dirOf(f.path) ? ' <small>' + escapeHtml(dirOf(f.path)) + '</small>' : '') + '<span class="x" data-close="' + f.id + '" title="Close tab (file remains)">×</span></span>').join('') +
+    '<button class="secondary small" data-newtab="1" title="New file">＋</button>' +
+    (p.open.length ? '<button class="secondary small closeAllTabs" data-closeall="1" title="Close all editors">Close all</button>' : '');
   const list = q('openFiles'); if (list) { list.className = 'ws-tree'; list.innerHTML = treeHTML(); }
   const empty = q('empty');
   if (empty && !fileById(p.activeFileId)) { empty.style.display = 'flex'; }
@@ -143,7 +209,18 @@ closeFile = function (id) {
   }
   renderChrome(); saveWS();
 };
+
+window.closeAllEditors = function () {
+  const p = proj();
+  if (!p.open.length && !p.activeFileId) return;
+  syncFromEditor();
+  p.open = []; p.activeFileId = null; activeId = null; editor.value = '';
+  if (typeof updateHighlight === 'function') updateHighlight();
+  renderChrome(); saveWS(); log('All editors closed.');
+};
 autosave = function () { saveWS(); };
+window.addEventListener('pagehide', () => { if (ws) saveWS(); });
+window.addEventListener('beforeunload', () => { if (ws) saveWS(); });
 function activateProject(id) {
   if (!ws.projects.some(p => p.id === id)) return;
   syncFromEditor(); ws.activeProjectId = id; siteEntry = '';
@@ -167,12 +244,14 @@ addFile = function (name, content, switchIt) {
   return f;
 };
 newFile = async function () {
-  const start = currentFolder ? currentFolder + '/nuovo.txt' : 'nuovo.txt';
-  const name = await showDialog({ title: 'New file', label: 'Percorso (usa / per le cartelle)', value: start, hint: 'Esempi: index.html, css/style.css, esercizi/main.py', okText: 'Crea' });
+  let n = 1, suggested = 'untitled.py';
+  while (fileByPath((currentFolder ? currentFolder + '/' : '') + suggested)) { n++; suggested = 'untitled-' + n + '.py'; }
+  const start = currentFolder ? currentFolder + '/' + suggested : suggested;
+  const name = await showDialog({ title: 'New file', label: 'Path (use / for folders)', value: start, hint: 'Examples: index.html, css/style.css, exercises/main.py', okText: 'Create' });
   if (!name) return;
   const path = cleanPath(name);
-  if (!path || !base(path).includes('.')) { toast('Nome non valido: aggiungi un’estensione, es. .html .css .js .py'); return; }
-  if (fileByPath(path)) { toast('Esiste già: ' + path); switchTo(fileByPath(path).id); return; }
+  if (!path || !base(path).includes('.')) { toast('Invalid name: add an extension, e.g. .html .css .js .py'); return; }
+  if (fileByPath(path)) { toast('Already exists: ' + path); switchTo(fileByPath(path).id); return; }
   addFile(path, starterFor ? starterFor(path) : '');
 };
 async function newFolder() {
@@ -427,7 +506,7 @@ window.addEventListener('message', e => {
 
 /* ---------- Avvio v0.4 ---------- */
 loadWS(); syncGlobal();
-const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v1.2.1 beta · workspace';
+const sub = document.querySelector('header .sub'); if (sub) sub.textContent = 'v1.3.0 beta · workspace';
 document.querySelectorAll('aside h3').forEach(h => { if (/file aperti/i.test(h.textContent)) h.textContent = 'Explorer'; });
 renderWorkspace();
 const input = q('openFile');
@@ -451,6 +530,7 @@ document.addEventListener('click', e => {
   if (close) { e.stopPropagation(); closeFile(close.dataset.close); return; }
   const tab = e.target.closest('[data-tab]');
   if (tab) { switchTo(tab.dataset.tab); return; }
+  if (e.target.closest('[data-closeall]')) { window.closeAllEditors(); return; }
   if (e.target.closest('[data-newtab]')) { newFile(); return; }
   const fileEl = e.target.closest('[data-file]');
   if (fileEl) { switchTo(fileEl.dataset.file); if (window.innerWidth < 760 && q('sidebar')) q('sidebar').classList.remove('open'); return; }
@@ -463,5 +543,5 @@ const p0 = proj();
 currentFolder = p0.activeFileId && fileById(p0.activeFileId) ? dirOf(fileById(p0.activeFileId).path) : '';
 if (p0.activeFileId) origSwitch(p0.activeFileId); else editor.value = '';
 renderChrome(); saveWS();
-log('DevPad v1.2.1 beta — workspace with projects, folders and ZIP ready.');
+log('DevPad v1.3.0 beta — workspace with projects, folders and ZIP ready.');
 })();

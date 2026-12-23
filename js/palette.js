@@ -1,6 +1,6 @@
 (() => {
   const panel=document.createElement('div');panel.id='commandPalette';
-  panel.innerHTML='<div class="paletteCard"><input id="paletteInput" placeholder="Type a command or search all files…" autocomplete="off"><div id="paletteResults"></div><div class="paletteHint">↑↓ navigate · Enter open · Esc close</div></div>';
+  panel.innerHTML='<div class="paletteCard"><div class="paletteInputWrap"><svg class="paletteLens" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg><input id="paletteInput" placeholder="Type a command or search all files…" autocomplete="off"><span class="paletteEsc">esc</span></div><div id="paletteResults"></div><div class="paletteHint">↑↓ navigate · Enter open · Esc close</div></div>';
   document.body.appendChild(panel);
   const input=panel.querySelector('#paletteInput'),results=panel.querySelector('#paletteResults');let items=[],selected=0;
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -13,8 +13,9 @@
     ['Export ZIP','File',()=>window.exportZip&&window.exportZip()],
     ['Find in active file','Search',()=>window.toggleFind&&window.toggleFind(false)],
     ['Replace in active file','Search',()=>window.toggleFind&&window.toggleFind(true)],
-    ['Toggle Explorer','View',()=>document.body.classList.toggle(window.innerWidth<=980?'showSide':'hideSide')],
+    ['Toggle Explorer','View',()=>window.toggleExplorer&&window.toggleExplorer()],
     ['Toggle Preview','View',()=>document.getElementById('previewBtn')?.click()],
+    ['Close all editors','View',()=>window.closeAllEditors&&window.closeAllEditors()],
     ['Open Settings','Preferences',()=>document.querySelector('button[title="Settings"]')?.click()],
     ['Keyboard shortcuts','Help',()=>document.getElementById('help')?.classList.add('open')],
     ['Sync DevPad Projects folder','File',()=>window.syncDevPadProjects&&window.syncDevPadProjects()],
@@ -30,7 +31,8 @@
   }
   function render(){items=search(input.value);selected=Math.min(selected,Math.max(0,items.length-1));
     results.innerHTML=items.length?items.map((x,i)=>`<button class="paletteItem ${i===selected?'selected':''}" data-i="${i}"><span>${esc(x.title)}</span><small>${esc(x.group)}</small></button>`).join(''):'<div class="paletteEmpty">No commands or results</div>';
-    results.querySelectorAll('.paletteItem').forEach(b=>b.onclick=()=>choose(+b.dataset.i));}
+    results.querySelectorAll('.paletteItem').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+    results.querySelector('.paletteItem.selected')?.scrollIntoView({block:'nearest'});}
   function open(){panel.classList.add('open');input.value='';selected=0;render();setTimeout(()=>input.focus(),30);}
   function close(){panel.classList.remove('open');document.getElementById('editor')?.focus();}
   function choose(i){const x=items[i];close();if(x)setTimeout(x.run,30);}
