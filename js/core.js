@@ -9,7 +9,7 @@ const EXAMPLES=[
 {name:'red_only.py',content:'# JES example: keep only the red channel\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setGreen(pixel, 0)\n    setBlue(pixel, 0)\n\nshow(pic)\nprint("Done: red channel only")\n'},
 {name:'brighten.py',content:'# JES example: brighten the photo\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, min(255, getRed(pixel) + 45))\n    setGreen(pixel, min(255, getGreen(pixel) + 45))\n    setBlue(pixel, min(255, getBlue(pixel) + 45))\n\nshow(pic)\nprint("Done: brighter photo")\n'}
 ,{name:'rainbow_gradient.py',content:'# JES example: rainbow gradient\npic = makePicture(pickAFile())\nw = getWidth(pic)\nh = getHeight(pic)\n\nfor pixel in getPixels(pic):\n    x = getX(pixel)\n    y = getY(pixel)\n    setRed(pixel, x * 255 // w)\n    setGreen(pixel, y * 255 // h)\n    setBlue(pixel, (x + y) * 255 // (w + h))\n\nshow(pic)\nprint("Rainbow gradient")\n'}
-,{name:'drawing.py',content:'# JES example: draw with shapes and text\ndef coolPic():\n    canvas = makeEmptyPicture(640, 480)\n    for index in range(25, 1, -1):\n        color = makeColor(index * 10, index * 5, index)\n        addRectFilled(canvas, 0, 0, index * 10, index * 10, color)\n    addOvalFilled(canvas, 420, 60, 160, 160, yellow)\n    addLine(canvas, 0, 479, 639, 300, blue)\n    style = makeStyle(sansSerif, bold, 28)\n    addTextWithStyle(canvas, 330, 440, "DevPad JES", style, red)\n    return canvas\n\nshow(coolPic())\nprint("Drawing done")\n'}
+,{name:'drawing.py',content:'# JES example: draw with shapes and text\ndef coolPic():\n    pic = makeEmptyPicture(640, 480)\n    for index in range(25, 1, -1):\n        color = makeColor(index * 10, index * 5, index)\n        addRectFilled(pic, 0, 0, index * 10, index * 10, color)\n    addOvalFilled(pic, 420, 60, 160, 160, yellow)\n    addLine(pic, 0, 479, 639, 300, blue)\n    style = makeStyle(sansSerif, bold, 28)\n    addTextWithStyle(pic, 330, 440, "DevPad JES", style, red)\n    return pic\n\nshow(coolPic())\nprint("Drawing done")\n'}
 ,{name:'sudoku.py',content:'# Real Python example: solve a Sudoku\nboard = [\n    [5,3,0,0,7,0,0,0,0],\n    [6,0,0,1,9,5,0,0,0],\n    [0,9,8,0,0,0,0,6,0],\n    [8,0,0,0,6,0,0,0,3],\n    [4,0,0,8,0,3,0,0,1],\n    [7,0,0,0,2,0,0,0,6],\n    [0,6,0,0,0,0,2,8,0],\n    [0,0,0,4,1,9,0,0,5],\n    [0,0,0,0,8,0,0,7,9]\n]\n\ndef valid(row, col, num):\n    return (\n        num not in board[row]\n        and num not in [board[r][col] for r in range(9)]\n        and num not in [board[r][c] for r in range(row - row % 3, row - row % 3 + 3) for c in range(col - col % 3, col - col % 3 + 3)]\n    )\n\ndef solve():\n    for row in range(9):\n        for col in range(9):\n            if board[row][col] == 0:\n                for num in range(1, 10):\n                    if valid(row, col, num):\n                        board[row][col] = num\n                        if solve():\n                            return True\n                        board[row][col] = 0\n                return False\n    return True\n\nsolve()\nfor row in board:\n    print(row)\nprint("Sudoku solved")\n'}
 ];
 const SITE_FILES=[
@@ -362,7 +362,7 @@ function makeEnv(){
   env.setGreen=(p,v)=>{p.pic.data.data[p.i*4+1]=clamp(v);};
   env.setBlue=(p,v)=>{p.pic.data.data[p.i*4+2]=clamp(v);};
   env.show=pic=>{canvas.width=pic.width;canvas.height=pic.height;ctx.putImageData(pic.data,0,0);lastPic=pic;};
-  env.print=function(){log(Array.from(arguments).map(v=>v===null?'None':String(v)).join(' '));};
+  env.print=function(){log(Array.from(arguments).map(v=>typeof v==='string'?v:formatValue(v)).join(' '));};
   /* Full JES API (js/jes.js): picture/color, sound, turtle, movie, files, input. */
   if(window.DevPadJES)window.DevPadJES.install(env,{
     log:log,
@@ -428,6 +428,7 @@ function execBlock(nodes,env){
   while(i<nodes.length){
     const node=nodes[i],t=node.text;
     try{
+      if(t==='pass'){i++;continue;}
       if(/^(import\s|from\s+\S+\s+import\s)/.test(t)){i++;continue;}
       let m=t.match(/^def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*:$/);
       if(m){
@@ -482,16 +483,71 @@ function execBlock(nodes,env){
     }
   }
 }
+
+/* Persistent Python/JES runtime: Run loads a fresh environment (like JES
+   Load) and the terminal command area keeps using that same environment,
+   so after Run you can type show(coolPic()) in the terminal. */
+let runtimeEnv=null;
+function isPictureValue(v){return !!v&&typeof v==='object'&&typeof v.width==='number'&&typeof v.height==='number'&&!!v.data&&!!v.data.data;}
+function formatValue(v){
+  if(v===null||v===undefined)return 'None';
+  if(v===true)return 'True';
+  if(v===false)return 'False';
+  if(typeof v==='string')return "'"+v.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+  if(typeof v==='number')return String(v);
+  if(typeof v==='function')return '<function>';
+  if(Array.isArray(v))return '['+v.map(formatValue).join(', ')+']';
+  if(isPictureValue(v))return 'Picture('+v.width+'x'+v.height+')';
+  if(v&&v.samples&&typeof v.samplingRate==='number')return 'Sound('+v.samples.length+' samples, '+v.samplingRate+' Hz)';
+  if(v&&v.__jesColor)return 'Color('+v.r+', '+v.g+', '+v.b+')';
+  if(v&&v.pic&&typeof v.x==='number'&&typeof v.y==='number')return 'Pixel(x='+v.x+', y='+v.y+')';
+  if(v&&v.frames&&Array.isArray(v.frames))return 'Movie('+v.frames.length+' frames)';
+  if(v&&v.__jesWorld)return 'World('+v.width+'x'+v.height+')';
+  return String(v);
+}
+function getRuntimeEnv(){if(!runtimeEnv)runtimeEnv=makeEnv();return runtimeEnv;}
+function execCode(code,env){
+  env=env||getRuntimeEnv();
+  const nodes=parse(code);
+  if(nodes.length===1){
+    const t=nodes[0].text;
+    const isStatement=/^(def|for|while|if|elif|else|return|import|from|pass)\b/.test(t)||/^[A-Za-z_]\w*\s*(\+|-|\*|\/|%)?=(?!=)/.test(t);
+    if(!isStatement){
+      try{return{value:evalExpr(t,env),hasValue:true,env:env};}
+      catch(e){const err=new Error(e&&e.message?e.message:String(e));err.__devpadLine=nodes[0].line;throw err;}
+    }
+  }
+  execBlock(nodes,env);
+  return{value:null,hasValue:false,env:env};
+}
+function ensureImagePreview(pic){
+  if(pic&&isPictureValue(pic)){canvas.width=pic.width;canvas.height=pic.height;ctx.putImageData(pic.data,0,0);lastPic=pic;}
+  if(typeof setPreviewMode==='function')setPreviewMode('image',false);
+  if(window.togglePreview)window.togglePreview(true);
+}
+window.DevPadRuntime={
+  createEnv:makeEnv,
+  exec:execCode,
+  getEnv:getRuntimeEnv,
+  setEnv:function(env){runtimeEnv=env;return runtimeEnv;},
+  resetEnv:function(){runtimeEnv=makeEnv();return runtimeEnv;},
+  getLastPic:function(){return lastPic;},
+  formatValue:formatValue,
+  ensureImagePreview:ensureImagePreview,
+  getFiles:function(){return files;},
+  run:function(){return run();}
+};
 function run(){
   const f=active();if(!f)return;
   f.content=editor.value;
   if(isWeb(f)){setPreviewMode('site',false);renderSitePreview(true);log('Preview updated: '+f.name+' on simulated localhost ('+nowTime()+').');return;}
 output.classList.remove('error');output.textContent='';
   lastPic=null;
+  runtimeEnv=makeEnv();
   if(sourceData){canvas.width=sourceData.width;canvas.height=sourceData.height;ctx.putImageData(sourceData,0,0);}
   try{
-    execBlock(parse(f.content),makeEnv());
-    if(lastPic){canvas.width=lastPic.width;canvas.height=lastPic.height;ctx.putImageData(lastPic.data,0,0);}
+    execBlock(parse(f.content),runtimeEnv);
+    ensureImagePreview(lastPic);
     log('✓ Run completato: '+f.name+' ('+nowTime()+')');
   }catch(e){
     output.classList.add('error');
@@ -783,4 +839,4 @@ demoImage();
 if(!restore())loadExamples();
 switchTo(activeId);
 autosave();renderChrome();
-output.textContent='DevPad ready. HTML/CSS/JS websites with live preview and Python/JES. Active tab: '+(active()?active().name:'none')+'. Edit and watch the live preview; press Run for Python/JES.\n';
+output.textContent='DevPad ready. HTML/CSS/JS websites with live preview and Python/JES. Active tab: '+(active()?active().name:'none')+'. Edit and watch the live preview; press Run for Python/JES, then type commands like show(coolPic()) in the terminal below.\n';

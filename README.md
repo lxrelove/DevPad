@@ -8,6 +8,10 @@
 
 ![DevPad v1.3 interface](docs/devpad-interface.png)
 
+## v1.3.3-beta — JES command-area terminal
+
+The terminal is now a real JES command area: press Run to load a Python/JES file, then type commands in the terminal exactly like in JES — for example define `coolPic()` in the file, Run it, then type `show(coolPic())` in the terminal and the drawing appears in the preview. The environment stays alive between commands, expressions echo their result (`1 + 2` prints `3`), and multi-line `def`/`for`/`if`/`while` blocks continue with a `...` prompt until a blank line. Shell commands (`help`, `ls`, `cat`, `run`, `clear`) still work. This release also fixes stale-preview/cache issues: the version badge is always visible in the status bar, assets are versioned, open tabs check for updates, and JES Run always brings the image preview forward.
+
 ## v1.3.2-beta — complete JES API
 
 DevPad now implements the full documented JES function library in the browser: picture/color/pixel with drawing (`addRectFilled`, `addLine`, ovals, arcs, text), sound with WebAudio playback and real WAV download, turtle/world, movies, files/media path and input/output — 108 functions, covered by a headless test (`scripts/test-jes.js`). The last picture created or changed is shown in the preview after Run, even without `show()`, and a new `drawing.py` example shows JES drawing. Browser limits are documented honestly below (no synchronous file picker or disk reads). Autocomplete remains the next release, v1.4.

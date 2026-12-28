@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="description" content="DevPad is a VS Code-style editor for iPad. Multiple tabs for Python/JES image exercises and HTML/CSS/JavaScript websites with a simulated localhost live preview, syntax highlighting, snippets, and .py, .html, .css, .js and .devpad saving in the browser.">
 <title>DevPad — VS Code-style editor for iPad</title>
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/revamp.css">
+<link rel="stylesheet" href="css/app.css?v=v1.3.3-beta">
+<link rel="stylesheet" href="css/revamp.css?v=v1.3.3-beta">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -21,7 +21,7 @@
 <span class="winTab"><img src="icon-192.png" alt="" class="brandLogo"><b>DevPad</b><span class="winX">×</span></span><span class="winPlus">＋</span>
 <button class="secondary small" id="menuBtn" title="Toggle Explorer">☰</button>
 <span class="navArrows"><button type="button" id="navBack" title="Back">‹</button><button type="button" id="navFwd" title="Forward">›</button><button type="button" id="navReload" title="Reload preview">⟳</button></span>
-<span id="versionBadge">v1.3.2 beta</span><span class="sub">alpha v1.0 · Python/JES and HTML/CSS/JS websites for iPad</span>
+<span class="sub">alpha v1.0 · Python/JES and HTML/CSS/JS websites for iPad</span>
 <button id="titleSearch" type="button" title="Command Palette (Ctrl/Cmd+K)">Command Palette</button>
 <span class="headIcons"><button type="button" id="headShare" title="Save project">⇪</button><button type="button" id="headSplit" title="Toggle Preview">▦</button></span>
 <button class="secondary" id="newBtn">＋ New</button>
@@ -68,7 +68,7 @@
 <div id="editorBox"><pre id="highlight" aria-hidden="true"><code id="highlightCode"></code></pre><textarea id="editor" spellcheck="false" aria-label="Code editor"></textarea></div>
 <div id="empty"><img src="icon-512.png" alt="DevPad logo" class="emptyLogo"><div class="emptyTitle">DevPad</div><p class="emptyTag">VS Code-style editor for iPad and every tablet.</p><div class="emptyActions"><button id="emptyNewBtn">＋ New file</button><button class="secondary" id="emptyExamplesBtn" type="button">Open examples</button><button class="secondary" id="emptyPreviewBtn" type="button">Show preview</button></div><p class="emptyHint">No file open. Examples live in Explorer → EXAMPLES. The preview (website / JES image) opens on the right with the split-screen icon in the left bar.</p></div>
 </div>
-<div id="panelTabs"><span>PROBLEMS</span><span>OUTPUT</span><span class="on">TERMINAL</span><span class="panelIcons"><button type="button" id="panelSplit" title="Split terminal">▦</button><button type="button" id="panelClear" title="Clear output">🗑</button><button type="button" id="panelClose" title="Close panel">×</button></span></div><div id="terminalBar"><button class="secondary small" id="terminalToggle">Terminal</button><input id="terminalInput" placeholder="help, ls, cd, cat file, run, clear" aria-label="Terminal command"></div><div id="output">Python ready. Edit and watch the live preview; press Run for Python/JES.</div>
+<div id="panelTabs"><span>PROBLEMS</span><span>OUTPUT</span><span class="on">TERMINAL</span><span class="panelIcons"><button type="button" id="panelSplit" title="Split terminal">▦</button><button type="button" id="panelClear" title="Clear output">🗑</button><button type="button" id="panelClose" title="Close panel">×</button></span></div><div id="terminalBar"><button class="secondary small" id="terminalToggle">Terminal</button><input id="terminalInput" placeholder="Python/JES command, e.g. show(coolPic()) · help" aria-label="Terminal command"></div><div id="output">Python ready. Edit and watch the live preview; press Run for Python/JES.</div>
 </section>
 <div class="preview" id="previewPanel">
 <div class="previewHead"><h3>PREVIEW</h3><button class="secondary small" id="previewCloseBtn" type="button" title="Close preview">×</button><div class="seg" role="group" aria-label="Preview type"><button id="modeSiteBtn" type="button">🌐 Website</button><button id="modeImageBtn" type="button">🖼 Image</button></div></div>
@@ -98,7 +98,7 @@
 <span id="draftState" class="opt"></span>
 <span class="sp"></span>
 <span id="cursorPos">Ln 1, Col 1</span>
-<span class="opt">Spaces: 4</span><span class="opt">UTF-8</span><span id="langState">Python / JES</span>
+<span class="opt">Spaces: 4</span><span class="opt">UTF-8</span><span id="langState">Python / JES</span><span id="versionBadge" title="DevPad version">v1.3.3 beta</span>
 <span class="statusItem" title="Notifications">🔔</span>
 </footer>
 <div id="dialog" role="dialog" aria-modal="true"><div class="card"><h2 id="dialogTitle"></h2><p id="dialogMessage"></p><input type="text" id="dialogInput"><div class="row" style="justify-content:flex-end;margin:0"><button class="secondary" id="dialogCancel">Cancel</button><button id="dialogOk">OK</button></div></div></div><div id="help" role="dialog" aria-label="Keyboard shortcuts">
@@ -123,17 +123,17 @@
 </div>
 </div>
 <input id="openFile" type="file" accept=".devpad,.py,.html,.css,.js,.txt,application/json,text/plain,text/html,text/css,text/javascript">
-<script src="js/welcome.js"></script>
-<script src="js/core.js"></script>
-<script src="js/jes.js"></script>
-<script src="js/workspace.js"></script>
-<script src="js/zip.js"></script>
-<script src="js/boot.js"></script>
-<script src="js/editor.js"></script>
-<script src="js/python.js"></script>
-<script src="js/settings.js"></script>
-<script src="js/palette.js"></script>
-<script src="js/projects-folder.js"></script>
+<script src="js/welcome.js?v=v1.3.3-beta"></script>
+<script src="js/core.js?v=v1.3.3-beta"></script>
+<script src="js/jes.js?v=v1.3.3-beta"></script>
+<script src="js/workspace.js?v=v1.3.3-beta"></script>
+<script src="js/zip.js?v=v1.3.3-beta"></script>
+<script src="js/boot.js?v=v1.3.3-beta"></script>
+<script src="js/editor.js?v=v1.3.3-beta"></script>
+<script src="js/python.js?v=v1.3.3-beta"></script>
+<script src="js/settings.js?v=v1.3.3-beta"></script>
+<script src="js/palette.js?v=v1.3.3-beta"></script>
+<script src="js/projects-folder.js?v=v1.3.3-beta"></script>
 <script>
 document.getElementById("titleSearch")?.addEventListener("click",()=>window.openCommandPalette&&window.openCommandPalette());
 /* Pannelli laterali: un solo stato, Explorer e Preview si aprono e richiudono come VS Code */

@@ -58,19 +58,68 @@
 })();
 
 (() => {
+  /* JES command area: Python/JES REPL sharing the environment loaded by
+     Run (window.DevPadRuntime in core.js), plus a few shell commands. */
   const input=document.getElementById('terminalInput'), out=document.getElementById('output');
-  const print=t=>{out.textContent += '\n$ '+t; out.scrollTop=out.scrollHeight;};
+  if(!input||!out)return;
+  const print=t=>{out.textContent+=(out.textContent&&!out.textContent.endsWith('\n')?'\n':'')+t+'\n';out.scrollTop=out.scrollHeight;};
+  const HELP=[
+    'Terminal = JES command area (built-in Python/JES interpreter).',
+    'Run loads the active file; its functions and variables stay here, e.g. show(coolPic())',
+    'Type Python/JES directly: 1+2 · pic = makeEmptyPicture(200, 200) · show(pic)',
+    'Blocks: def/for/if/while open a ... prompt; empty line runs the block.',
+    'Shell: help · ls · cat <file> · run · clear'
+  ].join('\n');
+  let pending=null;
+  const history=[];let historyIndex=-1;
+  const setPlaceholder=()=>{input.placeholder=pending?'...  (empty line to run the block)':'Python/JES command, e.g. show(coolPic()) · help';};
+  setPlaceholder();
+  const files=()=>{const r=window.DevPadRuntime;return (r&&r.getFiles&&r.getFiles())||window.files||[];};
+  const execute=code=>{
+    const runtime=window.DevPadRuntime;
+    if(!runtime){print('Error: Python/JES runtime not ready yet.');return;}
+    try{
+      const result=runtime.exec(code);
+      if(result&&result.hasValue&&result.value!==null&&result.value!==undefined)print(runtime.formatValue(result.value));
+      const pic=runtime.getLastPic&&runtime.getLastPic();
+      if(pic&&runtime.ensureImagePreview)runtime.ensureImagePreview(pic);
+    }catch(e){
+      const msg=e&&e.message?e.message:String(e);
+      print('Error: '+msg);
+      if(/is not defined/.test(msg))print('Hint: press Run to load the file first, then call its functions here.');
+    }
+  };
   document.getElementById('terminalToggle')?.addEventListener('click',()=>document.body.classList.toggle('terminalOpen'));
-  input?.addEventListener('keydown',e=>{
+  input.addEventListener('keydown',e=>{
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      if(!history.length)return;
+      e.preventDefault();
+      historyIndex=e.key==='ArrowUp'?Math.max(0,historyIndex<0?history.length-1:historyIndex-1):Math.min(history.length,historyIndex+1);
+      input.value=historyIndex<history.length?history[historyIndex]:'';
+      return;
+    }
     if(e.key!=='Enter')return;
-    const cmd=input.value.trim(); input.value=''; if(!cmd)return; print(cmd);
-    const [name,...args]=cmd.split(/\s+/);
-    if(name==='help')print('help · ls · cat <file> · run · clear');
-    else if(name==='ls')print((window.files||[]).map(f=>f.name).join('  ')||'No files');
-    else if(name==='cat'){const f=(window.files||[]).find(x=>x.name===args.join(' '));print(f?f.content:'File not found');}
-    else if(name==='run')document.getElementById('runBtn')?.click();
-    else if(name==='clear')out.textContent='';
-    else print('Unknown command. Type help.');
+    e.preventDefault();
+    const raw=input.value;input.value='';historyIndex=-1;
+    document.body.classList.add('terminalOpen');
+    if(pending){
+      print('... '+raw);
+      if(!raw.trim()){const code=pending.join('\n');pending=null;setPlaceholder();execute(code);}
+      else pending.push(raw);
+      return;
+    }
+    const cmd=raw.trim();
+    if(!cmd)return;
+    history.push(cmd);
+    print('>>> '+cmd);
+    const parts=cmd.split(/\s+/),name=parts[0],args=parts.slice(1);
+    if(name==='help'&&args.length===0)print(HELP);
+    else if(name==='ls'&&args.length===0)print(files().map(f=>f.name).join('  ')||'No files');
+    else if(name==='cat'){const f=files().find(x=>x.name===args.join(' '));print(f?f.content:'File not found: '+args.join(' '));}
+    else if(name==='run'&&args.length===0)document.getElementById('runBtn')?.click();
+    else if(name==='clear'&&args.length===0)out.textContent='';
+    else if(/^(def|for|while|if|elif|else|try|with|class)\b/.test(cmd)&&/:\s*$/.test(cmd)){pending=[raw];setPlaceholder();}
+    else execute(cmd);
   });
 })();
 
