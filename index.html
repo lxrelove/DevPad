@@ -21,7 +21,7 @@
 <span class="winTab"><img src="icon-192.png" alt="" class="brandLogo"><b>DevPad</b><span class="winX">×</span></span><span class="winPlus">＋</span>
 <button class="secondary small" id="menuBtn" title="Toggle Explorer">☰</button>
 <span class="navArrows"><button type="button" id="navBack" title="Back">‹</button><button type="button" id="navFwd" title="Forward">›</button><button type="button" id="navReload" title="Reload preview">⟳</button></span>
-<span id="versionBadge">v1.3.1 beta</span><span class="sub">alpha v1.0 · Python/JES and HTML/CSS/JS websites for iPad</span>
+<span id="versionBadge">v1.3.2 beta</span><span class="sub">alpha v1.0 · Python/JES and HTML/CSS/JS websites for iPad</span>
 <button id="titleSearch" type="button" title="Command Palette (Ctrl/Cmd+K)">Command Palette</button>
 <span class="headIcons"><button type="button" id="headShare" title="Save project">⇪</button><button type="button" id="headSplit" title="Toggle Preview">▦</button></span>
 <button class="secondary" id="newBtn">＋ New</button>
@@ -87,7 +87,7 @@
 <button class="secondary" id="downloadBtn">Download result</button>
 <button class="secondary" id="demoBtn">Demo photo</button>
 </div>
-<p class="hint">Ready JES functions: <code>pickAFile()</code>, <code>makePicture()</code>, <code>getPixels()</code>, <code>getPixel()</code>, <code>getWidth()</code>, <code>getHeight()</code>, <code>getRed()</code>, <code>getGreen()</code>, <code>getBlue()</code>, <code>setRed()</code>, <code>setGreen()</code>, <code>setBlue()</code>, <code>show()</code>.</p>
+<p class="hint">Full JES API ready: picture &amp; color (<code>makeEmptyPicture</code>, <code>addRectFilled</code>, <code>addOvalFilled</code>, <code>addLine</code>, <code>addText</code>, <code>makeColor</code>, <code>getPixels</code>, <code>show</code>, <code>explore</code>, <code>writePictureTo</code>), sound (<code>makeEmptySoundBySeconds</code>, <code>play</code>, <code>playNote</code>, <code>writeSoundTo</code>), turtle &amp; world (<code>makeWorld</code>, <code>makeTurtle</code>, <code>forward</code>, <code>turnLeft</code>), movies (<code>makeMovie</code>, <code>addFrameToMovie</code>, <code>playMovie</code>), files &amp; media path, and input (<code>requestString</code>, <code>requestInteger</code>). In the browser <code>pickAFile()</code> uses the photo/demo image above.</p>
 <p class="hint">Run executes the active tab and always starts from the original photo, so you can retry without reloading it. Large photos are resized to stay fast on iPad.</p>
 </div>
 </main></div>
@@ -125,6 +125,7 @@
 <input id="openFile" type="file" accept=".devpad,.py,.html,.css,.js,.txt,application/json,text/plain,text/html,text/css,text/javascript">
 <script src="js/welcome.js"></script>
 <script src="js/core.js"></script>
+<script src="js/jes.js"></script>
 <script src="js/workspace.js"></script>
 <script src="js/zip.js"></script>
 <script src="js/boot.js"></script>

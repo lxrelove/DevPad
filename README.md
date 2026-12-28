@@ -8,6 +8,10 @@
 
 ![DevPad v1.3 interface](docs/devpad-interface.png)
 
+## v1.3.2-beta — complete JES API
+
+DevPad now implements the full documented JES function library in the browser: picture/color/pixel with drawing (`addRectFilled`, `addLine`, ovals, arcs, text), sound with WebAudio playback and real WAV download, turtle/world, movies, files/media path and input/output — 108 functions, covered by a headless test (`scripts/test-jes.js`). The last picture created or changed is shown in the preview after Run, even without `show()`, and a new `drawing.py` example shows JES drawing. Browser limits are documented honestly below (no synchronous file picker or disk reads). Autocomplete remains the next release, v1.4.
+
 ## v1.3.1-beta — interface revamp
 
 DevPad just got a full interface revamp, rebuilt for a 1:1 VS Code experience on iPad and every tablet:
@@ -31,12 +35,25 @@ Autocomplete, previously planned as v1.3, moves to the next release so this reva
 
 - **Workspace:** multiple projects, folders, Explorer, tabs, ZIP and `.devpad` import/export.
 - **Websites:** linked HTML, CSS and JavaScript tabs with simulated-localhost live preview.
-- **Python/JES:** JES image exercises with original/result preview, plus real Python for programs such as the included Sudoku solver.
+- **Python/JES:** the full documented JES API (picture/color, sound, turtle/world, movies, files and input) with original/result preview, plus real Python for programs such as the included Sudoku solver.
 - **Empty start:** DevPad opens with no file open, just the logo and a **New file** button. `Welcome.md` and the examples wait in Explorer → EXAMPLES.
 - **DevPad Projects folder:** projects are mirrored automatically into a private `DevPad Projects` folder in browser storage. On desktop Chrome/Edge, Command Palette can also choose a real folder to sync. On iPad, use Export ZIP/.devpad to copy projects to Files/iCloud.
 - **Command Palette:** press `Ctrl/Cmd+K` or `Ctrl/Cmd+Shift+P` to run commands, open files and search text across the whole project.
 - **Editor:** clean VS Code-style layout, minimal header, Settings, themes, minimap, word wrap, find and replace, terminal/console, autosave and session restore.
-- **Examples:** black and white, negative, red-only, brighten, rainbow gradient and Sudoku, ready from Explorer.
+- **Examples:** black and white, negative, red-only, brighten, rainbow gradient, JES drawing (`drawing.py`) and Sudoku, ready from Explorer.
+
+## Python / JES
+
+DevPad implements the documented JES function library in the browser (`js/jes.js`), so classic JES exercises run as they are:
+
+- **Picture & color:** `makePicture`, `makeEmptyPicture`, `duplicatePicture`, `copyInto`, `getPixels`/`getAllPixels`, `getPixel`/`getPixelAt`, `getWidth`, `getHeight`, `getX`, `getY`, `getRed`/`getGreen`/`getBlue`, `setRed`/`setGreen`/`setBlue`, `getColor`, `setColor`, `setAllPixelsToAColor`, `makeColor`, `distance`, `makeBrighter`, `makeDarker`, `makeLighter`, `setColorWrapAround`, `getColorWrapAround`, `pickAColor`, `makeStyle`, drawing with `addLine`, `addRect`, `addRectFilled`, `addOval`, `addOvalFilled`, `addArc`, `addArcFilled`, `addText`, `addTextWithStyle`, plus `show`, `repaint`, `explore` and `writePictureTo` (downloads a PNG, or JPEG when the path ends in `.jpg`). Color constants (`black`, `white`, `red`, `orange`, `yellow`, `green`, `blue`, `pink`, `magenta`, `cyan`, `gray`, `lightGray`, `darkGray`) and style constants (`sansSerif`, `serif`, `mono`, `plain`, `bold`, `italic`) are included. The last picture created or changed is shown in the preview after Run, even without `show()`.
+- **Sound:** `makeEmptySound`, `makeEmptySoundBySeconds`, `makeSound`, `getSound`, `duplicateSound`, `getLength`, `getNumSamples`, `getDuration`, `getSamplingRate`, `getSamples`, `getSampleObjectAt`, `getSampleValue`, `getSampleValueAt`, `setSampleValue`, `setSampleValueAt`, `play`, `blockingPlay`, `stopPlaying`, `playNote`, `writeSoundTo` (downloads a real WAV file) and `openSoundTool` (waveform in the preview). Playback uses WebAudio.
+- **Turtle & world:** `makeWorld`, `makeTurtle`, `forward`, `backward`, `turnLeft`, `turnRight`, `turn`, `moveTo`, `turnToFace`, `penUp`, `penDown`, `drop`, `getHeading`, `getTurtleList`, `getXPos`, `getYPos`, `setPenColor`, `getPenColor`, `setPenWidth`, `getPenWidth`. Heading 0 points up and turns clockwise; turtles draw on the world picture in the preview.
+- **Movies:** `makeMovie`, `makeMovieFromInitialFile`, `addFrameToMovie`, `getFrame`, `playMovie`, `openFrameSequencerTool`, `writeFramesToDirectory` (downloads the frames as PNG files).
+- **Files & media path:** `pickAFile`, `pickAFolder`, `setMediaPath`, `setMediaFolder`, `getMediaPath`, `getMediaFolder`, `getShortPath`, `setLibPath`, `getLibPath`.
+- **Input & output:** `requestNumber`, `requestInteger`, `requestIntegerInRange`, `requestString`, `showWarning`, `showInformation`, `showError`, `printNow`.
+
+Browser limits, honestly: a web page cannot open a synchronous file picker or read files from disk, so `pickAFile()` uses the photo/demo image in the preview (upload a photo there to change it), `makeSound(path)` returns a silent sound you can fill with `setSampleValueAt`, `makeMovieFromInitialFile` starts from the preview photo, `blockingPlay` plays without pausing the program, and `writePictureTo` / `writeSoundTo` / `writeFramesToDirectory` download files instead of writing into a folder. Code that uses JES functions runs in the built-in JES interpreter; other Python runs as real Python.
 
 ## Install on iPad
 
@@ -81,7 +98,8 @@ Projects, drafts and settings stay in the browser on the device. DevPad does not
 - `index.html` — interface
 - `css/app.css` — base styles
 - `css/revamp.css` — v1.3 interface revamp
-- `js/core.js` — editor, JES and website preview
+- `js/core.js` — editor and website preview
+- `js/jes.js` — full JES API (picture/color, sound, turtle, movie, files, input)
 - `js/workspace.js` — projects, folders and Explorer
 - `js/zip.js` — ZIP and `.devpad` import/export
 - `js/boot.js` — startup and offline registration
@@ -95,6 +113,8 @@ Projects, drafts and settings stay in the browser on the device. DevPad does not
 ```sh
 ./scripts/check.sh
 ```
+
+This syntax-checks every JavaScript file and runs the headless JES API test in `scripts/test-jes.js`.
 
 Versions are published as GitHub releases. This is the first public beta: feedback and bug reports are welcome through GitHub Issues.
 

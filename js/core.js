@@ -9,6 +9,7 @@ const EXAMPLES=[
 {name:'red_only.py',content:'# JES example: keep only the red channel\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setGreen(pixel, 0)\n    setBlue(pixel, 0)\n\nshow(pic)\nprint("Done: red channel only")\n'},
 {name:'brighten.py',content:'# JES example: brighten the photo\npic = makePicture(pickAFile())\n\nfor pixel in getPixels(pic):\n    setRed(pixel, min(255, getRed(pixel) + 45))\n    setGreen(pixel, min(255, getGreen(pixel) + 45))\n    setBlue(pixel, min(255, getBlue(pixel) + 45))\n\nshow(pic)\nprint("Done: brighter photo")\n'}
 ,{name:'rainbow_gradient.py',content:'# JES example: rainbow gradient\npic = makePicture(pickAFile())\nw = getWidth(pic)\nh = getHeight(pic)\n\nfor pixel in getPixels(pic):\n    x = getX(pixel)\n    y = getY(pixel)\n    setRed(pixel, x * 255 // w)\n    setGreen(pixel, y * 255 // h)\n    setBlue(pixel, (x + y) * 255 // (w + h))\n\nshow(pic)\nprint("Rainbow gradient")\n'}
+,{name:'drawing.py',content:'# JES example: draw with shapes and text\ndef coolPic():\n    canvas = makeEmptyPicture(640, 480)\n    for index in range(25, 1, -1):\n        color = makeColor(index * 10, index * 5, index)\n        addRectFilled(canvas, 0, 0, index * 10, index * 10, color)\n    addOvalFilled(canvas, 420, 60, 160, 160, yellow)\n    addLine(canvas, 0, 479, 639, 300, blue)\n    style = makeStyle(sansSerif, bold, 28)\n    addTextWithStyle(canvas, 330, 440, "DevPad JES", style, red)\n    return canvas\n\nshow(coolPic())\nprint("Drawing done")\n'}
 ,{name:'sudoku.py',content:'# Real Python example: solve a Sudoku\nboard = [\n    [5,3,0,0,7,0,0,0,0],\n    [6,0,0,1,9,5,0,0,0],\n    [0,9,8,0,0,0,0,6,0],\n    [8,0,0,0,6,0,0,0,3],\n    [4,0,0,8,0,3,0,0,1],\n    [7,0,0,0,2,0,0,0,6],\n    [0,6,0,0,0,0,2,8,0],\n    [0,0,0,4,1,9,0,0,5],\n    [0,0,0,0,8,0,0,7,9]\n]\n\ndef valid(row, col, num):\n    return (\n        num not in board[row]\n        and num not in [board[r][col] for r in range(9)]\n        and num not in [board[r][c] for r in range(row - row % 3, row - row % 3 + 3) for c in range(col - col % 3, col - col % 3 + 3)]\n    )\n\ndef solve():\n    for row in range(9):\n        for col in range(9):\n            if board[row][col] == 0:\n                for num in range(1, 10):\n                    if valid(row, col, num):\n                        board[row][col] = num\n                        if solve():\n                            return True\n                        board[row][col] = 0\n                return False\n    return True\n\nsolve()\nfor row in board:\n    print(row)\nprint("Sudoku solved")\n'}
 ];
 const SITE_FILES=[
@@ -362,6 +363,17 @@ function makeEnv(){
   env.setBlue=(p,v)=>{p.pic.data.data[p.i*4+2]=clamp(v);};
   env.show=pic=>{canvas.width=pic.width;canvas.height=pic.height;ctx.putImageData(pic.data,0,0);lastPic=pic;};
   env.print=function(){log(Array.from(arguments).map(v=>v===null?'None':String(v)).join(' '));};
+  /* Full JES API (js/jes.js): picture/color, sound, turtle, movie, files, input. */
+  if(window.DevPadJES)window.DevPadJES.install(env,{
+    log:log,
+    download:download,
+    showPicture:pic=>{canvas.width=pic.width;canvas.height=pic.height;ctx.putImageData(pic.data,0,0);lastPic=pic;},
+    touchPicture:pic=>{lastPic=pic;},
+    getSourceData:()=>sourceData,
+    encodeJPEG:(pic,done)=>{const c=document.createElement('canvas');c.width=pic.width;c.height=pic.height;c.getContext('2d').putImageData(pic.data,0,0);c.toBlob(done,'image/jpeg',0.92);},
+    prompt:window.prompt?window.prompt.bind(window):null,
+    alert:window.alert?window.alert.bind(window):null
+  });
   return env;
 }
 function stripComment(line){

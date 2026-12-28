@@ -19,8 +19,11 @@
   const originalRun = window.run;
   window.run = async function () {
     const file = typeof active === 'function' ? active() : null;
-    const code = file ? file.content : '';
-    const isJes = /makePicture|pickAFile|getPixels|show\s*\(/.test(code);
+    const editorEl = document.getElementById('editor');
+    const code = file ? (editorEl ? editorEl.value : file.content) : '';
+    /* Any documented JES function routes to the built-in JES interpreter
+       (js/jes.js); everything else runs as real Python via Pyodide. */
+    const isJes = /\b(?:addArc|addArcFilled|addLine|addOval|addOvalFilled|addRect|addRectFilled|addText|addTextWithStyle|copyInto|distance|duplicatePicture|getColor|getRed|getGreen|getBlue|getHeight|getPixels|getAllPixels|getPixel|getPixelAt|getWidth|getX|getY|makeBrighter|makeDarker|makeLighter|makeColor|makeEmptyPicture|makePicture|makeStyle|pickAColor|pickAFile|setColor|repaint|setAllPixelsToAColor|setRed|setGreen|setBlue|setColorWrapAround|getColorWrapAround|show|explore|openPictureTool|writePictureTo|blockingPlay|duplicateSound|getDuration|getLength|getNumSamples|getSampleObjectAt|getSamples|getSampleValue|getSampleValueAt|getSamplingRate|getSound|makeEmptySound|makeEmptySoundBySeconds|makeSound|play|playNote|setSampleValue|setSampleValueAt|stopPlaying|writeSoundTo|openSoundTool|makeWorld|makeTurtle|forward|backward|turnLeft|turnRight|turn|moveTo|turnToFace|penUp|penDown|drop|getHeading|getTurtleList|getXPos|getYPos|setPenColor|getPenColor|setPenWidth|getPenWidth|playMovie|stopMovie|makeMovie|makeMovieFromInitialFile|writeFramesToDirectory|addFrameToMovie|openFrameSequencerTool|getFrame|pickAFolder|setMediaPath|setMediaFolder|getMediaPath|getMediaFolder|getShortPath|setLibPath|getLibPath|requestNumber|requestInteger|requestIntegerInRange|requestString|showWarning|showInformation|showError|printNow)\s*\(/.test(code);
     if (!file || !(file.name.endsWith('.py') || file.name.endsWith('.txt')) || isJes || !originalRun) return originalRun && originalRun();
     const out = document.getElementById('output');
     out.textContent = 'Loading real Python… first run can take a few seconds.';
