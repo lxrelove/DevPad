@@ -89,6 +89,16 @@ On desktop, open the demo in a modern browser. A downloadable desktop setup is p
 
 Found a bug or missing a feature? [Open a GitHub issue](https://github.com/lxrelove/DevPad/issues/new/choose). Please include your device, browser, DevPad version and the steps to reproduce the problem.
 
+## Looking for testers and contributors
+
+DevPad is a public beta, so honest testing is more useful than compliments. If you code on an iPad or another tablet, please try the demo for a few minutes and tell us:
+
+1. What broke on your device?
+2. What felt confusing, slow or unfinished?
+3. What is missing before you would use DevPad for real coursework or work?
+
+Start from the open [`help wanted`](https://github.com/lxrelove/DevPad/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) and [`good first issue`](https://github.com/lxrelove/DevPad/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) tasks, then read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
 ## Support DevPad
 
 DevPad is free during the public beta. Optional donations will help cover development time and future hosting for Pro features such as sync, cloud backup and AI error help. You can support development on [Ko-fi](https://ko-fi.com/lxrelove).
